@@ -103,13 +103,13 @@ export default async function PrecontratoPage() {
       {/* Marketing-style hero, added ABOVE the step flow per the late
           design amendment — presentational only, does not touch the
           cart/form step mechanics below. */}
-      <section className="border-b bg-background">
+      <section className="border-b border-border bg-background">
         <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-8 px-5 py-12 sm:px-7 lg:flex-row lg:items-center">
           <div className="flex flex-1 flex-col gap-4">
-            <p className="font-heading text-sm font-medium tracking-wide text-primary uppercase">
+            <p className="text-xs font-semibold tracking-[0.05em] text-primary uppercase">
               Todo con un Solo Proveedor
             </p>
-            <h1 className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h1 className="font-heading text-3xl font-bold tracking-[-0.02em] sm:text-4xl">
               Arme su paquete y reciba su precontrato en minutos
             </h1>
             <p className="max-w-prose text-sm leading-relaxed text-muted-foreground sm:text-base">
@@ -117,7 +117,7 @@ export default async function PrecontratoPage() {
               datos y confirme — nosotros nos encargamos del resto.
             </p>
             <div>
-              <Button variant="brand" size="lg" render={<a href="#precontrato-wizard" />}>
+              <Button size="lg" render={<a href="#precontrato-wizard" />}>
                 Comenzar
               </Button>
             </div>
@@ -128,7 +128,7 @@ export default async function PrecontratoPage() {
               (docs/design-system.md §3), until real photography exists. */}
           <div
             aria-hidden="true"
-            className="flex h-40 flex-1 items-center justify-center rounded-xl bg-secondary sm:h-56 lg:max-w-sm"
+            className="flex h-40 flex-1 items-center justify-center rounded-2xl bg-secondary sm:h-56 lg:max-w-sm"
           >
             <Icon icon={Gift} className="size-16 text-primary" />
           </div>

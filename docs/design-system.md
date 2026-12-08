@@ -249,7 +249,7 @@ Base every component on shadcn/ui primitives where one exists; extend rather tha
 
 ### Visual components
 
-- **Button:** `rounded-full font-semibold`, no press nudge, focus `ring-3 ring-ring/30`. Heights kept (default h-8, lg h-9); padding px-3.5 (default/lg), px-3 (sm). Variants: `default` (`bg-primary text-primary-foreground hover:bg-primary-hover`), `outline` (`border-border bg-card hover:bg-accent`), `secondary`, `ghost`, `destructive` (`bg-danger-bg text-danger-fg`), `link` (`text-primary`), and `cobro` (green, "registrar pago" domain action). Violet is the only filled CTA. The `brand` variant is **deprecated and removed in slice 6**: usages migrate to `default`.
+- **Button:** `rounded-full font-semibold`, no press nudge, focus `ring-3 ring-ring/30`. Heights kept (default h-8, lg h-9); padding px-3.5 (default/lg), px-3 (sm). Variants: `default` (`bg-primary text-primary-foreground hover:bg-primary-hover`), `outline` (`border-border bg-card hover:bg-accent`), `secondary`, `ghost`, `destructive` (`bg-danger-bg text-danger-fg`), `link` (`text-primary`), and `cobro` (green, "registrar pago" domain action). Violet is the only filled CTA. There is no `brand` variant; use `default`.
 - **Card:** `rounded-2xl border border-border bg-card`, no ring and no shadow. `interactive`: `hover:border-primary/50 hover:bg-accent/40`, no translate, only for truly clickable cards. Title `font-heading font-semibold`. Footer `bg-muted/60` with a subtle top border.
 - **Input / Select / Textarea / Field:** `rounded-lg border-input bg-card`. Focus `border-primary ring-3 ring-primary/20`. Error `aria-invalid:border-destructive`. Disabled `bg-muted opacity-60`. `FieldError` is `text-destructive`. Checkbox checked is `bg-primary`. Switch thumb uses `ring-1 ring-border`.
 - **Table:** head `h-10 bg-muted text-xs font-semibold tracking-wide uppercase text-muted-foreground`; row `border-b border-border-subtle hover:bg-accent/60`; cell `px-4 py-2.5` (about 44px, dense). Wrap every table in `TableFrame` (`overflow-x-auto rounded-2xl border border-border bg-card`), the single owner of the frame. Mandatory Spanish `emptyLabel` per table.
@@ -322,7 +322,7 @@ Resolved:
 2. Chart palette rebuilt around violet, AA-checked (§1.3).
 3. Dark mode defaults to the system setting; the toggle is in the user chip menu.
 4. Cards are white on the bone canvas with lilac borders, no shadows.
-5. The `brand` button variant is removed in slice 6.
+5. The `brand` button variant was removed; use `default`.
 6. The login side panel is Midnight Surface with a chartreuse eyebrow, not violet.
 
 Pending:

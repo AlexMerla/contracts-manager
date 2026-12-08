@@ -15,3 +15,18 @@ describe("Button size regression guard (spec Requirement 5)", () => {
     expect(html).toContain("h-9");
   });
 });
+
+describe("Button variants", () => {
+  it("bare Button renders the violet default variant", () => {
+    const html = renderToStaticMarkup(<Button>Guardar</Button>);
+    expect(html).toContain("bg-primary");
+    expect(html).toContain("hover:bg-primary-hover");
+  });
+
+  it("Button ignores the removed brand variant", () => {
+    const html = renderToStaticMarkup(
+      <Button variant={"brand" as never}>Guardar</Button>
+    );
+    expect(html).not.toContain("bg-primary");
+  });
+});

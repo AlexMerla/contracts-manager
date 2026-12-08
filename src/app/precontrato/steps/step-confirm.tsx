@@ -125,7 +125,7 @@ export function StepConfirm({
         <CardContent className="flex flex-col gap-3">
           <div className="flex items-center justify-between text-sm font-semibold">
             <span>Total</span>
-            <Money amount={total} className="font-heading text-lg" />
+            <Money amount={total} className="font-heading text-lg font-bold" />
           </div>
           <div className="flex items-center justify-between text-sm">
             <span className="text-muted-foreground">Anticipo</span>
@@ -133,7 +133,7 @@ export function StepConfirm({
           </div>
           <div className="flex items-center justify-between text-sm font-semibold">
             <span>Saldo</span>
-            <Money amount={balance} className="font-heading text-base" />
+            <Money amount={balance} className="font-heading text-base font-bold" />
           </div>
         </CardContent>
       </Card>

@@ -173,7 +173,7 @@ function PackageCard({ pkg, line, onAdd, onRemove, onSetQuantity }: PackageCardP
       </CardHeader>
 
       <CardContent className="flex flex-col gap-3">
-        <Money amount={pkg.price} className="font-heading text-lg font-semibold" />
+        <Money amount={pkg.price} className="font-heading text-lg font-bold" />
 
         <div className="flex flex-wrap gap-1.5">
           <Badge variant="secondary">{pkg.categoryName}</Badge>

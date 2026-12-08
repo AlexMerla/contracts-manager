@@ -18,8 +18,6 @@ const buttonVariants = cva(
         destructive:
           "bg-danger-bg text-danger-fg hover:bg-danger-bg/70 focus-visible:border-destructive/40 focus-visible:ring-destructive/20",
         link: "text-primary underline-offset-4 hover:underline",
-        // Deprecated alias of `default` (docs/design-system.md §2); removed in slice 6.
-        brand: "bg-primary text-primary-foreground hover:bg-primary-hover",
       },
       size: {
         default:

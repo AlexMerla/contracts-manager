@@ -85,7 +85,7 @@ export function OrderSummaryPanel({
 
             <div className="flex items-center justify-between text-sm font-semibold">
               <span>Total</span>
-              <Money amount={total} className="font-heading text-base" />
+              <Money amount={total} className="font-heading text-base font-bold" />
             </div>
 
             <Separator />
@@ -99,7 +99,7 @@ export function OrderSummaryPanel({
           <>
             <Separator />
             <div className="flex flex-col gap-1">
-              <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+              <p className="text-xs font-semibold tracking-[0.05em] text-muted-foreground uppercase">
                 Datos
               </p>
               <p className="truncate text-sm font-medium">{contractData.clientName}</p>

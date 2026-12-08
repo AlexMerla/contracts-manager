@@ -49,10 +49,10 @@ export default async function ReceiptViewerPage({ params }: ReceiptViewerPagePro
   return (
     <main className="mx-auto flex w-full max-w-[720px] flex-col gap-6 px-5 py-10">
       <header className="flex flex-col gap-1">
-        <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        <p className="text-xs font-semibold tracking-[0.05em] text-muted-foreground uppercase">
           Todo con un Solo Proveedor
         </p>
-        <h1 className="font-heading text-2xl font-semibold">
+        <h1 className="font-heading text-3xl font-bold tracking-[-0.02em]">
           Comprobante de pago <span className="font-mono">{snapshot.paymentFolio}</span>
         </h1>
         <p className="text-sm text-muted-foreground">
@@ -66,7 +66,7 @@ export default async function ReceiptViewerPage({ params }: ReceiptViewerPagePro
       <img
         src={imageUrl}
         alt={`Comprobante de pago ${snapshot.paymentFolio} de ${snapshot.clientName}`}
-        className="w-full rounded-lg ring-1 shadow-sm ring-foreground/10"
+        className="w-full rounded-2xl border border-border"
       />
 
       <div>
