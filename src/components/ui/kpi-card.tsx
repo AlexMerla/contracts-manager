@@ -23,7 +23,7 @@ export function KpiCard({ label, value, icon, trend, context, className }: KpiCa
     <div
       data-slot="kpi-card"
       className={cn(
-        "flex flex-col gap-2 rounded-lg bg-card p-4 ring-1 shadow-sm ring-foreground/10",
+        "flex flex-col gap-2 rounded-2xl border border-border bg-card p-4",
         className
       )}
     >
@@ -33,7 +33,7 @@ export function KpiCard({ label, value, icon, trend, context, className }: KpiCa
         </span>
         {icon ? <Icon icon={icon} className="size-4 text-muted-foreground" /> : null}
       </div>
-      <div className="font-heading text-2xl font-semibold tabular-nums">{value}</div>
+      <div className="font-heading text-2xl font-bold tabular-nums">{value}</div>
       {trend ? (
         <p className="flex items-center gap-1 text-xs">
           {/* Unicode arrow, NEVER a lucide icon — docs/design-system.md §2. */}
