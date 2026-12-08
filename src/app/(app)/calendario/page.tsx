@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { auth } from "@/lib/auth";
-import { scopeToOwner } from "@/lib/authorization";
 import { Page } from "@/components/page";
 import { PageHero } from "@/components/page-hero";
 import { Button } from "@/components/ui/button";
@@ -12,7 +11,9 @@ import { EVENT_TYPE_CHART_TOKEN, EVENT_TYPE_LABEL } from "@/lib/event-type";
 import type { EventType } from "@/generated/prisma/client";
 
 import { DayList } from "./day-list";
-import { EventDot, type CalendarEvent } from "./event-chip";
+import { toCalendarEvent, type CalendarEvent } from "./calendar-event";
+import { EventDot } from "./event-dot";
+import { fetchCalendarContracts } from "./fetch-calendar-contracts";
 import { MonthGrid } from "./month-grid";
 import {
   addMonths,
@@ -59,43 +60,18 @@ export default async function CalendarioPage({ searchParams }: CalendarioPagePro
   const month = resolveMonth(mes);
   const bounds = monthBounds(month);
 
-  const db = scopeToOwner(session);
-  const contracts = await db.contract.findMany({
-    where: { eventDate: { gte: bounds.gte, lt: bounds.lt } },
-    orderBy: [{ eventDate: "asc" }, { eventTime: "asc" }, { clientName: "asc" }],
-    select: {
-      id: true,
-      clientName: true,
-      eventType: true,
-      eventDate: true,
-      eventTime: true,
-      // Resolved Q6 — read ONLY to style the chip. The `where` above is
-      // deliberately unchanged: a cancelled contract's event still appears
-      // on the grid, still counts in the subtitle's event total and still
-      // appears in the type legend. Excluding it is a separate, deferred
-      // change.
-      contractStatus: true,
-    },
-  });
+  const contracts = await fetchCalendarContracts(session, bounds);
 
   const eventsByDay = new Map<number, CalendarEvent[]>();
   const typeCounts = new Map<EventType, number>();
 
   for (const contract of contracts) {
-    const day = contract.eventDate.getUTCDate();
-    const event: CalendarEvent = {
-      id: contract.id,
-      day,
-      clientName: contract.clientName,
-      eventType: contract.eventType,
-      timeLabel: contract.eventTime ? timeFormatter.format(contract.eventTime) : null,
-      isCancelled: contract.contractStatus === "cancelled",
-    };
-    const existing = eventsByDay.get(day);
+    const event = toCalendarEvent(contract, (time) => timeFormatter.format(time));
+    const existing = eventsByDay.get(event.day);
     if (existing) {
       existing.push(event);
     } else {
-      eventsByDay.set(day, [event]);
+      eventsByDay.set(event.day, [event]);
     }
     typeCounts.set(contract.eventType, (typeCounts.get(contract.eventType) ?? 0) + 1);
   }

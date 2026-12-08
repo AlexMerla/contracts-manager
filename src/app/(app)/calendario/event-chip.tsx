@@ -1,36 +1,12 @@
-import type { EventType } from "@/generated/prisma/client";
-import { EVENT_TYPE_CHART_TOKEN, EVENT_TYPE_LABEL, chartTokenVar } from "@/lib/event-type";
+"use client";
+
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { EVENT_TYPE_LABEL } from "@/lib/event-type";
 import { cn } from "@/lib/utils";
 
-/** One contract, flattened for rendering. Decimal/Date values are already
- *  converted or formatted on the server — nothing here crosses the RSC
- *  boundary unserialised (same discipline as `contratos/page.tsx`). */
-export interface CalendarEvent {
-  readonly id: string;
-  readonly day: number;
-  readonly clientName: string;
-  readonly eventType: EventType;
-  /** `HH:mm`, or `null` when `contracts.eventTime` is null. */
-  readonly timeLabel: string | null;
-  /**
-   * PRESENTATION ONLY (resolved Q6 of the contract-cancellation change). The
-   * event STAYS on the grid and still counts in the month's event total and
-   * in the type legend — `page.tsx`'s month query is untouched. Removing
-   * cancelled events from the calendar is a separate, deferred change.
-   */
-  readonly isCancelled: boolean;
-}
-
-/** The legend swatch and the chip's leading dot are the same 6px disc. */
-export function EventDot({ eventType, className }: { eventType: EventType; className?: string }) {
-  return (
-    <span
-      aria-hidden
-      className={cn("size-1.5 shrink-0 rounded-full", className)}
-      style={{ backgroundColor: chartTokenVar(EVENT_TYPE_CHART_TOKEN[eventType]) }}
-    />
-  );
-}
+import type { CalendarEvent } from "./calendar-event";
+import { EventDot } from "./event-dot";
+import { EventPopoverContent } from "./event-popover-content";
 
 /**
  * Two-line block on a muted surface, per the mockup: a micro type line
@@ -38,12 +14,18 @@ export function EventDot({ eventType, className }: { eventType: EventType; class
  * client name. Deliberately not a `<Badge>` — Badge's variants are the fixed
  * semantic status tones (success/warning/danger/info) and event type is a
  * categorical dimension, not a status.
+ *
+ * The chip is the trigger of a popover with the event summary, so the whole
+ * block is a real `<button>` (keyboard focusable, visible focus ring).
  */
 export function EventChip({ event }: { event: CalendarEvent }) {
   return (
-    <div
-      className={cn(
-        "rounded-md px-2 py-1.5",
+    <Popover>
+      <PopoverTrigger
+        type="button"
+        aria-label={`Ver resumen del evento de ${event.clientName}`}
+        className={cn(
+        "block w-full cursor-pointer rounded-md px-2 py-1.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         // Cancelled: the whole chip recedes and the type line is replaced by
         // the word "Cancelado" in the `danger` tone. Deliberately NOT a
         // `<Badge>` — Badge is 20px tall and this chip's type line is 11px;
@@ -52,7 +34,7 @@ export function EventChip({ event }: { event: CalendarEvent }) {
         event.isCancelled ? "bg-danger-bg/40" : "bg-muted/70"
       )}
     >
-      <div className="flex items-center gap-1.5">
+      <span className="flex items-center gap-1.5">
         <EventDot eventType={event.eventType} className={event.isCancelled ? "opacity-40" : undefined} />
         <span
           className={cn(
@@ -67,10 +49,10 @@ export function EventChip({ event }: { event: CalendarEvent }) {
             {event.timeLabel}
           </span>
         ) : null}
-      </div>
-      <p
+      </span>
+      <span
         className={cn(
-          "mt-1 truncate text-[13px] leading-tight",
+          "mt-1 block truncate text-[13px] leading-tight",
           event.isCancelled && "text-muted-foreground line-through"
         )}
         title={
@@ -80,7 +62,11 @@ export function EventChip({ event }: { event: CalendarEvent }) {
         }
       >
         {event.clientName}
-      </p>
-    </div>
+      </span>
+      </PopoverTrigger>
+      <PopoverContent>
+        <EventPopoverContent event={event} />
+      </PopoverContent>
+    </Popover>
   );
 }

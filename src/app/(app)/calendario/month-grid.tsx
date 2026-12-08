@@ -1,5 +1,6 @@
 import { WEEKDAY_HEADERS, monthCells, type CalendarMonth } from "./month";
-import { EventChip, type CalendarEvent } from "./event-chip";
+import type { CalendarEvent } from "./calendar-event";
+import { EventChip } from "./event-chip";
 
 /** Chips rendered in full before the cell collapses into "+N más". Three is
  *  the most the mockup's row height absorbs without the week rows growing

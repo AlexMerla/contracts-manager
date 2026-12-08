@@ -367,7 +367,7 @@ Derived from the five approved mockups (InicioLinea, ContratosLinea, NuevoContra
 | `Nuevo contrato` (wizard) | Sprint 4 | `contracts` | Hero eyebrow "Nuevo contrato · Paso n de N", Stepper pills, Card sections, event type as ChoicePills, ShowcaseCard "Resumen del pedido" with a lime Anticipo chip, outline "Atrás" and `lg` "Continuar" |
 | `RegistrarPagoDialog` | Same | `payments` | Alert states the spec §8 rule: first payment moves status to `confirmed`. Errors inline in the dialog; success via `notify.success` |
 | `Pagos` (list) | Sprint 8 | `payments` | 3 KPIs, global payments table |
-| `Calendario` | Sprint 6 | `contracts` | Flat month grid, events colored by `event_type` via `chart-N` |
+| `Calendario` | Sprint 6 | `contracts` | Flat month grid, events colored by `event_type` via `chart-N`. Each chip is a `<button>` that opens an event popover (`Popover`, `rounded-2xl`, `shadow-popover`, max 320px): mono folio · type eyebrow, client name, contract StatusPill, date · time, place, Total / Saldo pendiente `Money`, Pagado `Progress` and a full-width "Ver contrato" button |
 | `Reportes` | Sprint 8 | `contracts`, `payments`, `users` | Width capped at `report-max`; KpiCards with `iconTone` |
 | `Configuracion` | Sprint 6 / 2 | `google_connection`, `users` | Connection card shows `last_error` (spec §6.13); `ink` badge for `super` |
 | Public pages | — | — | `/precontrato`, viewer, receipt: light-only; hero type and `formatDateShort`; no ShowcaseCard on viewer and receipt; the contract/receipt image frame is `rounded-2xl border border-border`, neutral, no shadow |
