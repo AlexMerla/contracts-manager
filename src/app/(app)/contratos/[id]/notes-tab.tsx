@@ -6,10 +6,9 @@ import { StickyNote } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Textarea } from "@/components/ui/textarea";
+import { formatInstantShort } from "@/lib/dates";
 
 import { addNote } from "./actions";
-
-const dateFormatter = new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short" });
 
 export interface NoteRow {
   id: string;
@@ -80,10 +79,10 @@ export function NotesTab({ contractId, notes }: NotesTabProps) {
       ) : (
         <ul className="flex flex-col gap-3">
           {notes.map((note) => (
-            <li key={note.id} className="flex flex-col gap-1 rounded-lg border border-border p-3">
+            <li key={note.id} className="flex flex-col gap-1 rounded-2xl border border-border bg-card p-4">
               <div className="flex items-baseline justify-between gap-2 text-xs text-muted-foreground">
                 <span className="font-medium">{note.authorName}</span>
-                <span>{dateFormatter.format(note.createdAt)}</span>
+                <span>{formatInstantShort(note.createdAt)}</span>
               </div>
               <p className="text-sm whitespace-pre-wrap">{note.text}</p>
             </li>

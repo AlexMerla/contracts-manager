@@ -29,7 +29,7 @@ export function RetryStepButton({ contractId, step, label }: RetryStepButtonProp
 
   return (
     <div className="flex flex-col items-end gap-1">
-      <Button type="button" variant="outline" size="sm" disabled={isRetrying} onClick={run}>
+      <Button type="button" size="sm" disabled={isRetrying} onClick={run}>
         {isRetrying ? pendingLabel : (label ?? defaultLabel)}
       </Button>
       {error && (

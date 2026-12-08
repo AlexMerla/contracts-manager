@@ -31,4 +31,15 @@ describe("DeliveryRow", () => {
     expect(html).toContain("Reintentar");
     expect(html).not.toContain("<svg");
   });
+
+  it("idle state is neutral: no check, no danger", () => {
+    const html = renderToStaticMarkup(
+      <DeliveryRow label="WhatsApp al cliente" note="Sin celular válido" state="idle" />
+    );
+    expect(html).toContain('data-state="idle"');
+    expect(html).toContain("bg-muted");
+    expect(html).not.toContain("bg-danger-bg");
+    expect(html).not.toContain("bg-success-bg");
+    expect(html).not.toContain("<svg");
+  });
 });

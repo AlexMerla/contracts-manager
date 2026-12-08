@@ -33,7 +33,7 @@ export function RetryImageButton({ contractId, label }: RetryImageButtonProps) {
 
   return (
     <div className="flex flex-col items-end gap-1">
-      <Button type="button" variant="outline" size="sm" disabled={isRetrying} onClick={onRetry}>
+      <Button type="button" size="sm" disabled={isRetrying} onClick={onRetry}>
         {isRetrying ? "Generando…" : (label ?? "Reintentar generación de imagen")}
       </Button>
       {error && (

@@ -7,7 +7,8 @@ import { cn } from "@/lib/utils";
 interface DeliveryRowProps {
   label: string;
   note: string;
-  state: "ok" | "error";
+  /** `idle` = not applicable (e.g. no valid mobile): neutral, neither done nor failing. */
+  state: "ok" | "error" | "idle";
   action?: ReactNode;
 }
 
@@ -25,10 +26,12 @@ export function DeliveryRow({ label, note, state, action }: DeliveryRowProps) {
         aria-hidden="true"
         className={cn(
           "flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-bold",
-          isError ? "bg-danger-bg text-danger" : "bg-success-bg text-success"
+          isError && "bg-danger-bg text-danger",
+          state === "ok" && "bg-success-bg text-success",
+          state === "idle" && "bg-muted text-muted-foreground"
         )}
       >
-        {isError ? "!" : <Icon icon={Check} className="size-3.5" />}
+        {isError ? "!" : state === "idle" ? "–" : <Icon icon={Check} className="size-3.5" />}
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="text-sm font-semibold">{label}</span>

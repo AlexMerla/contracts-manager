@@ -12,6 +12,7 @@ import { updateContract } from "../[id]/actions";
 import { OrderSummaryPanel } from "./order-summary-panel";
 import { StepPriceList } from "./steps/step-price-list";
 import { StepPackages } from "./steps/step-packages";
+import { notify } from "@/lib/notify";
 import { StepServices } from "./steps/step-services";
 import { StepContractData } from "./steps/step-contract-data";
 import { StepConfirm } from "./steps/step-confirm";
@@ -201,9 +202,15 @@ export function ContractWizard({
         setSubmitError(result.error);
         return;
       }
-      // `editado=1` shows the "remember to resend" banner (spec §8.2 copy);
-      // a no-op save simply returns to the detail.
-      router.push(`/contratos/${edit.contractId}${result.changed ? "?editado=1" : ""}`);
+      // The "remember to resend" reminder (spec §8.2 copy) is a toast fired
+      // before the client navigation; the root-layout Toaster survives it.
+      // A no-op save simply returns to the detail.
+      if (result.changed) {
+        notify.success("Cambios guardados.", {
+          description: "Recuerde reenviar el contrato al cliente si ya lo recibió.",
+        });
+      }
+      router.push(`/contratos/${edit.contractId}`);
       return;
     }
 
@@ -216,6 +223,7 @@ export function ContractWizard({
       return;
     }
 
+    notify.success("Contrato creado.");
     router.push(`/contratos/${result.contractId}`);
   }
 

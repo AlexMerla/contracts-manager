@@ -4,6 +4,7 @@ import {
   addDaysIso,
   formatDateShort,
   formatDateTimeShort,
+  formatInstantShort,
   addMonthsToKey,
   monthKeyOf,
   monthLabelOfKey,
@@ -59,5 +60,11 @@ describe("short date formatting (dd/mm/aaaa)", () => {
   it("formatDateTimeShort renders date and 24h time in UTC", () => {
     const text = formatDateTimeShort(new Date("2026-12-13T18:05:00Z"));
     expect(text).toMatch(/^13\/12\/2026,? 18:05$/);
+  });
+
+  it("formatInstantShort renders an instant in the app time zone, not UTC", () => {
+    // 02:00Z on the 14th is still the evening of the 13th in Mexico City (UTC-6).
+    const text = formatInstantShort(new Date("2026-12-14T02:00:00Z"));
+    expect(text).toMatch(/^13\/12\/2026,? 20:00$/);
   });
 });

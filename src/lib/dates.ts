@@ -113,3 +113,20 @@ const shortDateTimeFormatter = new Intl.DateTimeFormat("es-MX", {
 export function formatDateTimeShort(date: Date): string {
   return shortDateTimeFormatter.format(date);
 }
+
+const instantFormatter = new Intl.DateTimeFormat("es-MX", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+  timeZone: APP_TIME_ZONE,
+});
+
+/** A real instant (e.g. `createdAt`) -> `dd/mm/aaaa, HH:mm` in the app's
+ *  time zone. Unlike `formatDateTimeShort` (UTC, for `@db.Date`-style
+ *  values), this one is for timestamps that carry a real time of day. */
+export function formatInstantShort(date: Date): string {
+  return instantFormatter.format(date);
+}
