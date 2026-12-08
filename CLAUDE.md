@@ -6,7 +6,7 @@ This is the contract management system for "Todo con un Solo Proveedor" (event s
 
 **Current sprint:** `specs/sprint-01-foundations/tasks.md` is complete (8/8). Work the next sprint's `tasks.md` in `specs/` once its folder exists; check tasks off (`- [x]`) as you complete them, and stop at each task's "Done when" criterion rather than continuing past it.
 
-**UI design source of truth:** `docs/design-system.md` — read it before implementing any screen, page, or UI component. Do not invent visual conventions, component variants, or copy voice/tone ad hoc; it already has the answer (tokens, component API, content rules) derived from the project's Claude Design system.
+**UI design source of truth:** `docs/design-system.md` — read it before implementing any screen, page, or UI component. Do not invent visual conventions, component variants, or copy voice/tone ad hoc; it already has the answer (tokens for light and dark themes with verified WCAG AA contrast, component API, content rules). The violet/bone/lilac flat system replaced the previous design on 2026-12-08. Public routes (`/login`, `/precontrato`, the contract and receipt viewers) are light-only, and the generated contract image, receipt image, and email templates are outside its scope.
 
 ## Non-negotiable rules from the spec
 
