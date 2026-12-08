@@ -20,6 +20,7 @@ import {
   TableHead,
   TableBody,
   TableCell,
+  TableFrame,
 } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Money } from "@/components/money";
@@ -185,7 +186,7 @@ export function PriceListsMasterDetail({
           </p>
         )}
 
-        <div className="overflow-x-auto rounded-lg ring-1 ring-foreground/10 shadow-sm">
+        <TableFrame>
           <Table>
             <TableHeader>
               <TableRow>
@@ -238,7 +239,7 @@ export function PriceListsMasterDetail({
               })}
             </TableBody>
           </Table>
-        </div>
+        </TableFrame>
       </div>
     </div>
   );

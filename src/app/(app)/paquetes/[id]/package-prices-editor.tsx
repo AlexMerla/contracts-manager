@@ -21,6 +21,7 @@ import {
   TableHead,
   TableBody,
   TableCell,
+  TableFrame,
 } from "@/components/ui/table";
 
 import { savePackagePrice } from "../actions";
@@ -134,7 +135,7 @@ export function PackagePricesEditor({
             title="Ninguna lista de precios registrada todavía."
           />
         ) : (
-          <div className="overflow-x-auto rounded-lg ring-1 ring-foreground/10 shadow-sm">
+          <TableFrame>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -153,7 +154,7 @@ export function PackagePricesEditor({
                 ))}
               </TableBody>
             </Table>
-          </div>
+          </TableFrame>
         )}
       </CardContent>
     </Card>

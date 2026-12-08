@@ -11,6 +11,7 @@ import {
   TableHead,
   TableBody,
   TableCell,
+  TableFrame,
 } from "@/components/ui/table";
 import { PageHeader } from "@/components/page-header";
 
@@ -45,7 +46,7 @@ export default async function UsuariosPage() {
         actions={<CreateUserDialog />}
       />
       <div className="mx-auto w-full max-w-[1280px] px-7 py-6">
-        <div className="overflow-x-auto rounded-lg ring-1 ring-foreground/10 shadow-sm">
+        <TableFrame>
           <Table>
             <TableHeader>
               <TableRow>
@@ -86,7 +87,7 @@ export default async function UsuariosPage() {
               ))}
             </TableBody>
           </Table>
-        </div>
+        </TableFrame>
       </div>
     </>
   );

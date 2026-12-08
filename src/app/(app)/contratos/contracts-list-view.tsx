@@ -24,6 +24,7 @@ import {
   TableHead,
   TableBody,
   TableCell,
+  TableFrame,
 } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -325,7 +326,7 @@ export function ContractsListView({
       </div>
 
       <TabsPanel value={estado}>
-        <div className="overflow-x-auto rounded-lg ring-1 shadow-sm ring-foreground/10">
+        <TableFrame>
           <Table>
             <TableHeader>
               <TableRow>
@@ -399,7 +400,7 @@ export function ContractsListView({
               ))}
             </TableBody>
           </Table>
-        </div>
+        </TableFrame>
       </TabsPanel>
     </Tabs>
   );

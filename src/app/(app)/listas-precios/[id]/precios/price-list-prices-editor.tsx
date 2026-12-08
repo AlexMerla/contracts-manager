@@ -19,6 +19,7 @@ import {
   TableHead,
   TableBody,
   TableCell,
+  TableFrame,
 } from "@/components/ui/table";
 
 // Cross-folder import, verbatim — no parallel validation/save logic here.
@@ -131,7 +132,7 @@ export function PriceListPricesEditor({
             Ningún paquete registrado todavía.
           </p>
         ) : (
-          <div className="overflow-x-auto rounded-lg ring-1 ring-foreground/10 shadow-sm">
+          <TableFrame>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -147,7 +148,7 @@ export function PriceListPricesEditor({
                 ))}
               </TableBody>
             </Table>
-          </div>
+          </TableFrame>
         )}
       </CardContent>
     </Card>

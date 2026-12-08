@@ -20,14 +20,14 @@ export function DayList({ month, eventsByDay, todayDay }: DayListProps) {
   return (
     <div className="flex flex-col gap-3 md:hidden">
       {days.length === 0 ? (
-        <p className="rounded-xl border bg-card px-4 py-8 text-center text-sm text-muted-foreground shadow-sm">
+        <p className="rounded-2xl border border-border bg-card px-4 py-8 text-center text-sm text-muted-foreground">
           Sin eventos este mes.
         </p>
       ) : (
         days.map((day) => {
           const weekday = WEEKDAY_HEADERS[(new Date(Date.UTC(month.year, month.month, day)).getUTCDay() + 6) % 7];
           return (
-            <section key={day} className="rounded-xl border bg-card p-3 shadow-sm">
+            <section key={day} className="rounded-2xl border border-border bg-card p-3">
               <h2 className="mb-2 text-xs font-medium text-muted-foreground">
                 <span
                   className={

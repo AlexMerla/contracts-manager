@@ -12,6 +12,7 @@ import {
   TableHead,
   TableBody,
   TableCell,
+  TableFrame,
 } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty-state";
 
@@ -52,7 +53,7 @@ export function CategoriesListView({ categories }: CategoriesListViewProps) {
         className="w-64"
       />
 
-      <div className="overflow-x-auto rounded-lg ring-1 ring-foreground/10 shadow-sm">
+      <TableFrame>
         <Table>
           <TableHeader>
             <TableRow>
@@ -95,7 +96,7 @@ export function CategoriesListView({ categories }: CategoriesListViewProps) {
             ))}
           </TableBody>
         </Table>
-      </div>
+      </TableFrame>
     </div>
   );
 }

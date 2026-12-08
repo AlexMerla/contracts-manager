@@ -9,6 +9,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableFrame,
 } from "@/components/ui/table";
 import { Money } from "@/components/money";
 import { paymentReceiptDownloadPath } from "@/lib/app-url";
@@ -71,7 +72,7 @@ export function PaymentsTab({ contractId, payments, isCancelled, hasEmail, hasMo
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg ring-1 ring-foreground/10 shadow-sm">
+    <TableFrame>
       <Table>
         <TableHeader>
           <TableRow>
@@ -125,6 +126,6 @@ export function PaymentsTab({ contractId, payments, isCancelled, hasEmail, hasMo
           ))}
         </TableBody>
       </Table>
-    </div>
+    </TableFrame>
   );
 }

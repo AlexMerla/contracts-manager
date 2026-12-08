@@ -45,6 +45,7 @@ import {
   TableHead,
   TableBody,
   TableCell,
+  TableFrame,
 } from "@/components/ui/table";
 import { Money } from "@/components/money";
 import { StatusPill } from "@/components/status-pill";
@@ -264,7 +265,7 @@ export default async function ContratoDetailPage({
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-4">
-                  <div className="overflow-x-auto rounded-lg ring-1 ring-foreground/10 shadow-sm">
+                  <TableFrame>
                     <Table>
                       <TableHeader>
                         <TableRow>
@@ -289,7 +290,7 @@ export default async function ContratoDetailPage({
                         ))}
                       </TableBody>
                     </Table>
-                  </div>
+                  </TableFrame>
 
                   {contract.contractServiceSelections.length > 0 && (
                     <div className="flex flex-col gap-2">
