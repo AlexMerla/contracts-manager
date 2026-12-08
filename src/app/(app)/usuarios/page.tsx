@@ -11,8 +11,11 @@ import {
   TableHead,
   TableBody,
   TableCell,
+  TableFrame,
 } from "@/components/ui/table";
-import { PageHeader } from "@/components/page-header";
+import { AvatarTile } from "@/components/avatar-tile";
+import { Page } from "@/components/page";
+import { PageHero } from "@/components/page-hero";
 
 import { CreateUserDialog } from "./create-user-dialog";
 import { UserRowActions } from "./user-row-actions";
@@ -38,14 +41,14 @@ export default async function UsuariosPage() {
   const users = await prisma.user.findMany({ orderBy: { createdAt: "asc" } });
 
   return (
-    <>
-      <PageHeader
+    <Page>
+      <PageHero
         title="Usuarios"
-        subtitle="Solo el Super Usuario puede editar esta sección."
+        description="Solo el Super Usuario puede editar esta sección."
         actions={<CreateUserDialog />}
       />
-      <div className="mx-auto w-full max-w-[1280px] px-7 py-6">
-        <div className="overflow-x-auto rounded-lg ring-1 ring-foreground/10 shadow-sm">
+      <div className="flex flex-col gap-6">
+        <TableFrame>
           <Table>
             <TableHeader>
               <TableRow>
@@ -59,7 +62,12 @@ export default async function UsuariosPage() {
             <TableBody>
               {users.map((user) => (
                 <TableRow key={user.id}>
-                  <TableCell>{user.name}</TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <AvatarTile name={user.name} />
+                      <span className="font-semibold">{user.name}</span>
+                    </div>
+                  </TableCell>
                   <TableCell>{user.email}</TableCell>
                   <TableCell>
                     <Badge variant={user.role === "super" ? "ink" : "secondary"}>
@@ -86,8 +94,8 @@ export default async function UsuariosPage() {
               ))}
             </TableBody>
           </Table>
-        </div>
+        </TableFrame>
       </div>
-    </>
+    </Page>
   );
 }

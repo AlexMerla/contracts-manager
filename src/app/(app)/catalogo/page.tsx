@@ -14,7 +14,8 @@ import {
   CardContent,
 } from "@/components/ui/card";
 import { Money } from "@/components/money";
-import { PageHeader } from "@/components/page-header";
+import { Page } from "@/components/page";
+import { PageHero } from "@/components/page-hero";
 
 import { PriceListSwitcher } from "./price-list-switcher";
 
@@ -77,10 +78,10 @@ export default async function CatalogoPage({
   const isSuper = session.user.role === "super";
 
   return (
-    <>
-      <PageHeader
+    <Page>
+      <PageHero
         title="Catálogo"
-        subtitle="Consulte los paquetes disponibles, sus servicios incluidos y su precio según la lista seleccionada."
+        description="Consulte los paquetes disponibles, sus servicios incluidos y su precio según la lista seleccionada."
         actions={
           <div className="flex items-center gap-2">
             {selectedPriceList && priceLists.length > 0 && (
@@ -110,7 +111,7 @@ export default async function CatalogoPage({
           </div>
         }
       />
-      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-7 py-6">
+      <div className="flex flex-col gap-6">
         {isSuper && (
           <p className="text-sm text-muted-foreground">
             {publicPriceList ? (
@@ -180,6 +181,6 @@ export default async function CatalogoPage({
             </div>
           ))}
       </div>
-    </>
+    </Page>
   );
 }

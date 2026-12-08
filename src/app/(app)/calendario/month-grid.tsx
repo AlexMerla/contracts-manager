@@ -19,7 +19,7 @@ export function MonthGrid({ month, eventsByDay, todayDay }: MonthGridProps) {
   const cells = monthCells(month);
 
   return (
-    <div className="hidden overflow-hidden rounded-xl border bg-card shadow-sm md:block">
+    <div className="hidden overflow-hidden rounded-2xl border border-border bg-card md:block">
       <div className="grid grid-cols-7 border-b bg-card">
         {WEEKDAY_HEADERS.map((weekday) => (
           <div

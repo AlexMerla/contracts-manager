@@ -27,7 +27,7 @@ export function ContractsByUserCard({ rows }: { rows: readonly CreatorSummary[] 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Contratos por usuario</CardTitle>
+        <CardTitle className="text-[22px]">Contratos por usuario</CardTitle>
       </CardHeader>
       <CardContent className="p-0">
         <Table>

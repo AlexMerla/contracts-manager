@@ -30,7 +30,7 @@ export function Stepper({ steps, currentId, className }: StepperProps) {
   return (
     <ol
       data-slot="stepper"
-      className={cn("flex flex-wrap items-center gap-x-3 gap-y-2", className)}
+      className={cn("flex flex-wrap items-center gap-2", className)}
     >
       {steps.map((step, index) => {
         const state =
@@ -41,30 +41,25 @@ export function Stepper({ steps, currentId, className }: StepperProps) {
             key={step.id}
             data-state={state}
             aria-current={state === "current" ? "step" : undefined}
-            className="flex min-w-0 items-center gap-2"
+            className={cn(
+              "flex h-9.5 min-w-0 items-center gap-2 rounded-full pr-3.5 pl-1.5 text-[13px] font-semibold transition-colors",
+              state === "complete" && "bg-secondary text-sidebar-primary-foreground",
+              state === "current" && "bg-foreground text-background",
+              state === "upcoming" && "border border-border bg-card text-muted-foreground"
+            )}
           >
             <span
               aria-hidden="true"
               className={cn(
-                "flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-medium tabular-nums transition-colors",
+                "flex size-6.5 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums transition-colors",
                 state === "complete" && "bg-primary text-primary-foreground",
-                state === "current" && "bg-foreground text-background",
+                state === "current" && "bg-highlight text-highlight-foreground",
                 state === "upcoming" && "bg-muted text-muted-foreground"
               )}
             >
               {state === "complete" ? <Icon icon={Check} className="size-3.5" /> : index + 1}
             </span>
-            <span
-              className={cn(
-                "truncate text-sm",
-                state === "upcoming" ? "text-muted-foreground" : "font-medium text-foreground"
-              )}
-            >
-              {step.label}
-            </span>
-            {index < steps.length - 1 && (
-              <span aria-hidden="true" className="ml-1 hidden h-px w-8 shrink-0 bg-border sm:block" />
-            )}
+            <span className="truncate">{step.label}</span>
           </li>
         );
       })}

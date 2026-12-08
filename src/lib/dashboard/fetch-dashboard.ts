@@ -33,6 +33,7 @@ export async function fetchDashboardContracts(session: Session): Promise<Dashboa
       clientName: true,
       eventType: true,
       eventDate: true,
+      placeName: true,
       contractStatus: true,
       paymentStatus: true,
       total: true,
@@ -59,6 +60,7 @@ export async function fetchDashboardContracts(session: Session): Promise<Dashboa
       // `eventDate`/`paymentDate` are `@db.Date`, materialised as UTC
       // midnight — slicing the ISO string gives the real calendar day.
       eventDateIso: toIsoDate(contract.eventDate),
+      placeName: contract.placeName,
       contractStatus: contract.contractStatus,
       paymentStatus: contract.paymentStatus,
       total,

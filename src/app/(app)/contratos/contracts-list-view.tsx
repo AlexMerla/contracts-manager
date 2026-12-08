@@ -3,12 +3,15 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { FileSearch } from "lucide-react";
+import { FileSearch, Search } from "lucide-react";
 
 import type { ContractStatus, EventType, PaymentStatus } from "@/generated/prisma/client";
+import { AvatarTile } from "@/components/avatar-tile";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
+import { Progress } from "@/components/ui/progress";
 import {
   Select,
   SelectContent,
@@ -24,6 +27,7 @@ import {
   TableHead,
   TableBody,
   TableCell,
+  TableFrame,
 } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -43,7 +47,12 @@ export interface ContractRow {
   eventDateLabel: string;
   contractStatus: ContractStatus;
   paymentStatus: PaymentStatus;
+  /** `contracts.total`, the creation-time snapshot (spec §6.5). */
+  total: number;
+  /** "Anticipo acordado": the deposit agreed at creation. */
+  deposit: number;
   balance: number;
+  clientMobile: string | null;
   priceListId: string;
   priceListName: string;
   createdByName: string;
@@ -84,6 +93,12 @@ const STATUS_TABS: { value: string; label: string }[] = [
   { value: "completed", label: "Completados" },
   { value: "cancelled", label: "Cancelados" },
 ];
+
+/** Share of the snapshot total already paid, 0-100. */
+export function paidPercent(total: number, balance: number): number {
+  if (total <= 0) return 0;
+  return Math.round(Math.min(100, Math.max(0, ((total - balance) / total) * 100)));
+}
 
 interface ContractsListViewProps {
   contracts: ContractRow[];
@@ -207,6 +222,7 @@ export function ContractsListView({
   }
 
   const columnCount = showCreatedBy ? 9 : 8;
+  const showingLabel = `Mostrando ${filtered.length} de ${contracts.length} contratos`;
 
   const eventTypeItems = {
     [ALL]: "Todos los eventos",
@@ -230,7 +246,7 @@ export function ContractsListView({
 
   return (
     <Tabs value={estado} onValueChange={(value) => setEstado(String(value))}>
-      <TabsList>
+      <TabsList variant="pill">
         {STATUS_TABS.map((tab) => (
           <TabsTab key={tab.value} value={tab.value} count={counts[tab.value] ?? 0}>
             {tab.label}
@@ -239,14 +255,20 @@ export function ContractsListView({
       </TabsList>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Input
-          type="search"
-          value={queryInput}
-          onChange={(event) => setQueryInput(event.target.value)}
-          placeholder="Buscar por folio o cliente…"
-          aria-label="Buscar contratos"
-          className="w-64"
-        />
+        <div className="relative w-72 max-w-full">
+          <Icon
+            icon={Search}
+            className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            type="search"
+            value={queryInput}
+            onChange={(event) => setQueryInput(event.target.value)}
+            placeholder="Buscar cliente o folio"
+            aria-label="Buscar contratos"
+            className="h-10.5 rounded-full pl-10"
+          />
+        </div>
 
         <Select
           items={eventTypeItems}
@@ -325,17 +347,17 @@ export function ContractsListView({
       </div>
 
       <TabsPanel value={estado}>
-        <div className="overflow-x-auto rounded-lg ring-1 shadow-sm ring-foreground/10">
+        <TableFrame>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Folio</TableHead>
                 <TableHead>Cliente</TableHead>
                 <TableHead>Evento</TableHead>
                 <TableHead>Fecha</TableHead>
                 <TableHead>Estado</TableHead>
-                <TableHead>Pago</TableHead>
+                <TableHead>Pagado</TableHead>
                 <TableHead>Entrega</TableHead>
+                <TableHead className="text-right">Anticipo acordado</TableHead>
                 <TableHead className="text-right">Saldo</TableHead>
                 {showCreatedBy && <TableHead>Creado por</TableHead>}
               </TableRow>
@@ -354,19 +376,44 @@ export function ContractsListView({
               )}
               {filtered.map((contract) => (
                 <TableRow key={contract.id}>
-                  <TableCell className="font-mono text-sm">
-                    <Link href={`/contratos/${contract.id}`} className="hover:underline">
-                      {contract.folio}
-                    </Link>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <AvatarTile name={contract.clientName} />
+                      <div className="flex min-w-0 flex-col leading-[1.3]">
+                        <Link
+                          href={`/contratos/${contract.id}`}
+                          className="font-semibold hover:underline"
+                        >
+                          {contract.clientName}
+                        </Link>
+                        <span className="text-xs text-muted-foreground">
+                          <span className="font-mono tabular-nums">{contract.folio}</span>
+                          {contract.clientMobile ? ` · ${contract.clientMobile}` : ""}
+                        </span>
+                      </div>
+                    </div>
                   </TableCell>
-                  <TableCell>{contract.clientName}</TableCell>
-                  <TableCell>{EVENT_TYPE_LABEL[contract.eventType]}</TableCell>
-                  <TableCell>{contract.eventDateLabel}</TableCell>
+                  <TableCell className="text-foreground-soft">
+                    {EVENT_TYPE_LABEL[contract.eventType]}
+                  </TableCell>
+                  <TableCell className="text-foreground-soft tabular-nums">
+                    {contract.eventDateLabel}
+                  </TableCell>
                   <TableCell>
                     <StatusPill kind="contrato" value={contract.contractStatus} />
                   </TableCell>
                   <TableCell>
-                    <StatusPill kind="pago" value={contract.paymentStatus} />
+                    <div className="flex items-center gap-2.5">
+                      <Progress
+                        className="w-22"
+                        tone="auto"
+                        value={paidPercent(contract.total, contract.balance)}
+                        aria-label={`Pagado de ${contract.clientName}`}
+                      />
+                      <span className="text-[13px] font-medium text-foreground-soft tabular-nums">
+                        {paidPercent(contract.total, contract.balance)}%
+                      </span>
+                    </div>
                   </TableCell>
                   <TableCell>
                     <DeliveryStatus
@@ -380,6 +427,9 @@ export function ContractsListView({
                     />
                   </TableCell>
                   <TableCell className="text-right">
+                    <Money amount={contract.deposit} />
+                  </TableCell>
+                  <TableCell className="text-right font-semibold">
                     <Money
                       amount={contract.balance}
                       tone={contract.balance > 0 ? "negative" : "muted"}
@@ -399,7 +449,10 @@ export function ContractsListView({
               ))}
             </TableBody>
           </Table>
-        </div>
+          <p className="border-t border-border-subtle px-6 py-3.5 text-[13px] text-muted-foreground">
+            {showingLabel}
+          </p>
+        </TableFrame>
       </TabsPanel>
     </Tabs>
   );

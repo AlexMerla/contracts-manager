@@ -9,18 +9,15 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableFrame,
 } from "@/components/ui/table";
 import { Money } from "@/components/money";
 import { paymentReceiptDownloadPath } from "@/lib/app-url";
+import { formatDateShort, toIsoDate } from "@/lib/dates";
 import { PAYMENT_CONCEPT_LABEL, PAYMENT_METHOD_LABEL } from "@/lib/payments/labels";
 import type { PaymentConcept, PaymentMethod } from "@/generated/prisma/client";
 
 import { PaymentReceiptMenu } from "./payment-receipt-menu";
-
-// `eventDate`/`eventTime` on the contract use `timeZone: "UTC"` to avoid a
-// local-timezone shift (page.tsx's comment); `paymentDate` is the same
-// `@db.Date` shape, so it gets the same treatment here.
-const dateFormatter = new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeZone: "UTC" });
 
 export interface PaymentRow {
   id: string;
@@ -71,7 +68,7 @@ export function PaymentsTab({ contractId, payments, isCancelled, hasEmail, hasMo
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg ring-1 ring-foreground/10 shadow-sm">
+    <TableFrame>
       <Table>
         <TableHeader>
           <TableRow>
@@ -89,8 +86,8 @@ export function PaymentsTab({ contractId, payments, isCancelled, hasEmail, hasMo
         <TableBody>
           {payments.map((payment) => (
             <TableRow key={payment.id}>
-              <TableCell className="font-medium">{payment.folio}</TableCell>
-              <TableCell>{dateFormatter.format(payment.paymentDate)}</TableCell>
+              <TableCell className="font-mono text-sm font-medium tabular-nums">{payment.folio}</TableCell>
+              <TableCell>{formatDateShort(toIsoDate(payment.paymentDate))}</TableCell>
               <TableCell>{PAYMENT_CONCEPT_LABEL[payment.concept]}</TableCell>
               <TableCell>{PAYMENT_METHOD_LABEL[payment.method]}</TableCell>
               <TableCell className="text-right">
@@ -125,6 +122,6 @@ export function PaymentsTab({ contractId, payments, isCancelled, hasEmail, hasMo
           ))}
         </TableBody>
       </Table>
-    </div>
+    </TableFrame>
   );
 }

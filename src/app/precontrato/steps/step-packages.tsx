@@ -145,7 +145,7 @@ export function StepPackages({
             there is no price-list step before it (spec §8.1 fixes the
             catalog to the single "pública" list, chosen server-side). */}
         <span />
-        <Button type="button" disabled={orderLines.length === 0} onClick={onNext}>
+        <Button type="button" size="lg" disabled={orderLines.length === 0} onClick={onNext}>
           Continuar
         </Button>
       </WizardStepFooter>
@@ -173,7 +173,7 @@ function PackageCard({ pkg, line, onAdd, onRemove, onSetQuantity }: PackageCardP
       </CardHeader>
 
       <CardContent className="flex flex-col gap-3">
-        <Money amount={pkg.price} className="font-heading text-lg font-semibold" />
+        <Money amount={pkg.price} className="font-heading text-lg font-bold" />
 
         <div className="flex flex-wrap gap-1.5">
           <Badge variant="secondary">{pkg.categoryName}</Badge>

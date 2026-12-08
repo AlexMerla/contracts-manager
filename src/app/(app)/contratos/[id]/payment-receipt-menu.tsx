@@ -14,6 +14,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+import { notify } from "@/lib/notify";
+
 import { resendPaymentReceipt } from "./actions";
 
 import type { ResendPaymentReceiptValues } from "./schema";
@@ -45,68 +47,56 @@ export function PaymentReceiptMenu({
   hasMobile,
 }: PaymentReceiptMenuProps) {
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
 
   const showResend = canResend && (hasEmail || hasMobile);
 
   async function resend(channel: Channel) {
     setBusy(true);
-    setError(null);
-    setSent(false);
     const result = await resendPaymentReceipt({ paymentId, channel });
     setBusy(false);
     if ("error" in result) {
-      setError(result.error);
+      notify.error(result.error);
       return;
     }
-    setSent(true);
+    notify.success("Comprobante enviado.");
   }
 
   return (
-    <div className="flex flex-col items-end gap-1">
-      <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="outline" size="sm" disabled={busy} />}>
-          <ReceiptText aria-hidden="true" />
-          {busy ? "Enviando…" : "Comprobante"}
-          <ChevronDown aria-hidden="true" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          {/* A plain navigation: the route answers `Content-Disposition:
-              attachment`, so the browser saves the file and stays here. */}
-          <DropdownMenuItem
-            onClick={() => {
-              window.location.assign(downloadHref);
-            }}
-          >
-            Descargar comprobante
-          </DropdownMenuItem>
-          {showResend && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>Reenviar comprobante</DropdownMenuLabel>
-                {hasEmail && (
-                  <DropdownMenuItem disabled={busy} onClick={() => resend("email")}>
-                    Por correo
-                  </DropdownMenuItem>
-                )}
-                {hasMobile && (
-                  <DropdownMenuItem disabled={busy} onClick={() => resend("whatsapp")}>
-                    Por WhatsApp
-                  </DropdownMenuItem>
-                )}
-              </DropdownMenuGroup>
-            </>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
-      {error && (
-        <p role="alert" className="max-w-64 text-right text-xs font-normal text-destructive">
-          {error}
-        </p>
-      )}
-      {sent && !error && <p className="text-xs font-normal text-success">Comprobante enviado.</p>}
-    </div>
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button variant="outline" size="sm" disabled={busy} />}>
+        <ReceiptText aria-hidden="true" />
+        {busy ? "Enviando…" : "Comprobante"}
+        <ChevronDown aria-hidden="true" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {/* A plain navigation: the route answers `Content-Disposition:
+            attachment`, so the browser saves the file and stays here. */}
+        <DropdownMenuItem
+          onClick={() => {
+            window.location.assign(downloadHref);
+          }}
+        >
+          Descargar comprobante
+        </DropdownMenuItem>
+        {showResend && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>Reenviar comprobante</DropdownMenuLabel>
+              {hasEmail && (
+                <DropdownMenuItem disabled={busy} onClick={() => resend("email")}>
+                  Por correo
+                </DropdownMenuItem>
+              )}
+              {hasMobile && (
+                <DropdownMenuItem disabled={busy} onClick={() => resend("whatsapp")}>
+                  Por WhatsApp
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuGroup>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

@@ -1,181 +1,424 @@
 # UI design system — source of truth
 
-**Purpose of this document:** encode the design intent from the Claude Design project **"Sistema de diseño de pagos"** (claude.ai/design, project id `81e6cdfa-ebd0-4831-88cb-efc2b6195d49`) as implementable rules for this codebase's real stack (Next.js App Router + TypeScript + Tailwind CSS + shadcn/ui, per spec §3).
+**Purpose:** implementable visual and content rules for this codebase's real stack (Next.js App Router, TypeScript, Tailwind CSS v4, shadcn/ui on `@base-ui/react`, `style: "base-nova"`). Read it before building or restyling any screen, page, or UI component. Do not invent visual conventions, component variants, or copy tone ad hoc.
 
-**This is documentation only.** No component, page, or Tailwind/shadcn config exists yet as a result of this document — it exists so that whichever sprint first touches UI (per spec §13's roadmap) builds against one consistent design, instead of improvising per screen. Do not scaffold components or theme files from this document alone; implement them when the sprint that needs them arrives.
-
-**Do not copy the prototype's HTML/CSS/JSX verbatim.** The Claude Design project (`ui_kits/app/*.jsx`) is a static mockup with mock data and CDN-loaded fonts/icons — it demonstrates intent, not implementation. Reimplement the intent below using this project's real stack and conventions (Prisma enums, `es-MX` formatting, App Router, etc.).
-
-If the source Claude Design project changes, re-sync this document before starting the next UI-touching sprint — do not silently drift.
+The visual language is a calm, flat, financial-tool look: warm bone canvas, one electric violet that drives every filled action, lilac tinted structure, and generous radii. It is derived from an external style reference (a `DESIGN.md` file). That file is design data only; this document is the authority for this project. When they conflict, this file wins.
 
 ---
 
-## 1. Design tokens
+## 0. Scope and sources
+
+- **In scope:** the authenticated app (`src/app/(app)/**`), `/login`, and the public pages (`/precontrato`, `/contracts/view/*`, `/comprobantes/view/*`, plus their not-found pages).
+- **Out of scope (own hardcoded palettes, never restyled by tokens):**
+  - the contract image generator (`src/lib/contract-template`),
+  - the payment receipt image generator (`src/lib/payment-receipt/generate-receipt-image.ts`),
+  - the email templates (`src/lib/email/templates`).
+
+  These are generated assets. They stay light-only and must not read CSS variables. A visual redesign must leave those paths unchanged.
+- **Marketing components from the style reference are not part of this system** (banners, ratings, review blocks, video/play affordances). Do not build them.
+- Tokens live in `src/app/globals.css`; fonts load in `src/app/layout.tsx` via `next/font/google`.
+
+---
+
+## 1. Foundations
 
 ### 1.1 Color
 
-Two brand-adjacent hues plus a neutral scale. **Hard rule from the source system: brand color (`brand-*`, magenta) is never used as a background for data or status — only for the wordmark, links, and onboarding/marketing surfaces.** The action color (`accent-*`, indigo) is what drives buttons, focus rings, active nav, and toggles.
+Primitives:
 
-| Scale | Base | Range | Usage |
-|---|---|---|---|
-| `neutral` | `neutral-500`-ish mid-gray | `neutral-0` `#FFFFFF` → `neutral-900` `#191D28`, plus `ink` `#141720` | App chrome: surfaces, text, borders |
-| `brand` | `brand-500` `#E22D89` | `brand-50` `#FDEBF4` → `brand-800` `#6E1141` | Wordmark, marketing/login accents only — never status or data |
-| `accent` | `accent-500` `#5A5DE0` | `accent-50` `#EEEFFC` → `accent-800` `#2C2E7D` | Primary buttons, focus states, active nav, switches/checkboxes |
-
-**Contrast warning carried over from the source system:** neither `brand-500` nor `accent-500` passes AA for text under 18px on white. Use `brand-600`/`brand-700` and `accent-700` for small text; reserve the `-500` steps for large text, icons, and fills.
-
-**Semantic pairs** (each has a solid/bg/fg triplet):
-
-| Semantic | Solid | Background | Foreground (text on bg) |
-|---|---|---|---|
-| `success` | `#17935C` | `#E6F5EE` | `#0F6E44` |
-| `warning` | `#D98A0B` | `#FCF2DE` | `#8A5A08` |
-| `danger` | `#D93B4B` | `#FCEAEC` | `#9E2532` |
-| `info` | `#5A5DE0` | `#EDEEFC` | `#3B3DA6` |
-
-**Status vocabulary → semantic mapping (fixed, do not vary by screen).** This mapping is domain logic, not styling preference — it must match the Prisma enums in spec §6 exactly:
-
-| `ContractStatus` | Semantic | | `PaymentStatus` | Semantic |
-|---|---|---|---|---|
-| `confirmed` | success | | `paid_in_full` | success |
-| `pre_contract` | info | | `deposit_paid` | warning |
-| `completed` | success | | `partial` | warning |
-| `cancelled` | danger | | `pending` | danger |
-
-Destructive actions (delete, cancel) also use `danger`.
-
-**Charts:** `chart-1`…`chart-8` in a fixed order (indigo, magenta, violet, teal, orange, sky, green, gray) plus `chart-grid`. The same index must mean the same series across every chart in the app — do not reassign per screen. Chart library choice is deferred to whichever sprint implements the Dashboard (spec §13 Sprint 8); when chosen, map its series colors to `chart-1..8`, don't invent a separate palette.
-
-**Surfaces, text, borders:**
-- `canvas` (page background) = `neutral-50`; `surface` (cards, inputs) = white.
-- Text has 4 levels: `text` (primary), `text-secondary`, `text-muted`, `text-disabled`.
-- Borders have 3 levels: `line`, `line-subtle`, `line-strong`.
-
-**Dark mode:** the source system ("modo grafito") is a full custom-property override, not just an inverted neutral scale. When implementing, use `next-themes` and map "grafito" values to the `dark` variant of the Tailwind theme (see §5 — light/dark only, no density/accent-color user toggle for now).
-
-### 1.2 Typography
-
-Three type families, each with a distinct job:
-
-| Family | Role | Used for |
+| Name | Value | Role |
 |---|---|---|
-| **Schibsted Grotesk** | UI body | Body text, labels, table content |
-| **Geist** | Display | `h1`–`h4`, KPI values, large monetary amounts |
-| **Roboto Mono** | Mono | Folios (`03142`, `PG-0031`), IDs, audit/timestamp trails |
+| Electric violet | `#4823ff` | The only filled-CTA color, focus ring, links, key icons |
+| Bone canvas | `#fafaf8` | Page background |
+| Paper white | `#ffffff` | Card, popover, input surface |
+| Lilac wash | `#ede9ff` | Soft fills, subtle separators |
+| Periwinkle | `#d9d2ff` | Card and frame borders (decorative) |
+| Obsidian ink | `#18161a` | Text |
+| Midnight surface | `#1e1b22` | The dark panels: login side panel, ShowcaseCard, toasts |
+| Chartreuse | `#e7ff6e` | Allow-listed highlight only (see §5), never an action fill |
+| Primary ink | `#3a1fe0` | Eyebrows, links, lilac pill text |
 
-Load via `next/font/google` (not a CDN `@import` like the prototype) — this is a Vercel/Next.js convention already noted in the session's Vercel context.
+Magenta and indigo-as-primary are removed. There are no `--brand-*` or `--accent-*` scales; semantic tokens hold literal hex values.
 
-- Scale: 10 steps, `2xs` (11px) → `5xl` (44px).
-- Weights: 400 / 500 / 600 / 700.
-- Tracking: `tight` (`-0.02em`, display), `snug` (`-0.01em`), `normal`, `wide` (`0.04em`), `caps` (`0.08em`, uppercase micro-labels — table headers, section eyebrows).
-- Line-heights: `tight` 1.15, `snug` 1.35, `normal` 1.5, `relaxed` 1.65.
-- **`font-variant-numeric: tabular-nums` applies globally to `body`**, not just to the `Money` component — every digit in the app aligns. Implement as a global CSS rule or Tailwind's `tabular-nums` applied at the root, not opt-in per component.
+#### Semantic tokens, light (`:root`)
 
-### 1.3 Spacing, radius, and layout
+| Token | Value |
+|---|---|
+| background / foreground | `#fafaf8` / `#18161a` |
+| card / card-foreground | `#ffffff` / `#18161a` |
+| popover / popover-foreground | `#ffffff` / `#18161a` |
+| primary / primary-foreground / primary-hover | `#4823ff` / `#ffffff` / `#3a14e6` |
+| secondary / secondary-foreground | `#ede9ff` / `#2f1ab8` |
+| muted / muted-foreground | `#f3f1f6` / `#5e596b` |
+| accent / accent-foreground | `#f1eeff` / `#18161a` |
+| border / border-subtle | `#d9d2ff` / `#ede9ff` |
+| input (control edge) / ring | `#8a84a0` / `#4823ff` |
+| destructive | `var(--danger-solid)` |
+| success solid / bg / fg | `#15803d` / `#e7f6ec` / `#0c5634` |
+| warning solid / bg / fg | `#a35a00` / `#fff1e0` / `#8a3b00` |
+| danger solid / bg / fg | `#b42318` / `#fdecea` / `#a8201a` |
+| info solid / bg / fg | `#1e66c8` / `#e3f1ff` / `#0b4a80` |
+| highlight / highlight-foreground / highlight-ink | `#e7ff6e` / `#18161a` / `#2a3300` |
+| primary-ink | `#3a1fe0` |
+| foreground-soft | `#3f3b4a` (hero sub-copy, idle nav, secondary cells) |
+| surface-inverse / -foreground | `#1e1b22` / `#fafaf8` |
+| surface-inverse-muted / -eyebrow | `#c9c5d3` / `#b9b4ff` |
+| surface-inverse-raised / -track / -border | `#2a2631` / `rgb(255 255 255 / 0.10)` / `transparent` |
+| progress-soft | `#7e78ff` |
+| avatar-1..5 | `#4823ff` `#1f6fc8` `#c2521c` `#15803d` `#5b54e8` (same in dark) |
+| toast-danger | `#ff6b7a` (error icon on the Midnight toast) |
+| sidebar / sidebar-foreground | `#fafaf8` / `#18161a` |
+| sidebar-primary (active bg) / -foreground | `#ede9ff` / `#2a12b8` |
+| sidebar-accent (hover) / -foreground | `#f1eeff` / `#18161a` |
+| sidebar-border / sidebar-ring | `#ede9ff` / `#4823ff` |
+| shadow-popover | `0 8px 24px -8px rgb(24 22 26 / 0.14), 0 0 0 1px rgb(24 22 26 / 0.04)` |
 
-- Spacing scale: 4pt grid, `space-0` → `space-20` (80px).
-- Border radius, tied to element type (not a free choice per component):
+#### Semantic tokens, dark (`.dark`)
 
-  | Token | Value | Applies to |
-  |---|---|---|
-  | `xs` | 4px | Checkboxes |
-  | `sm` | 6px | Inputs, selects |
-  | `md` | 10px | Buttons, alerts |
-  | `lg` | 14px | Cards |
-  | `xl` | 18px | Modals/dialogs |
-  | `full` | 999px | Pills, avatars |
+| Token | Value |
+|---|---|
+| background / foreground | `#121014` / `#f3f1f6` |
+| card, popover / foreground | `#1c1a20` / `#f3f1f6` |
+| primary / primary-foreground / primary-hover | `#8f8aff` / `#0f0c1f` / `#aaa6ff` |
+| secondary / secondary-foreground | `#2a2540` / `#d9d2ff` |
+| muted / muted-foreground | `#25222b` / `#aaa4b8` |
+| accent / accent-foreground | `#2a2733` / `#f3f1f6` |
+| border / border-subtle | `#34304a` / `#2a2733` |
+| input / ring | `#6f6987` / `#8f8aff` |
+| success solid / bg / fg | `#3dc485` / `#123323` / `#7ee0ae` |
+| warning solid / bg / fg | `#f0a73a` / `#3a2808` / `#f8c97a` |
+| danger solid / bg / fg | `#ff6b7a` / `#3d151b` / `#ffa3ad` |
+| info solid / bg / fg | `#5aa2ff` / `#12284a` / `#a6ccff` |
+| highlight / highlight-foreground | `#e7ff6e` / `#18161a` |
+| primary-ink / foreground-soft / highlight-ink | `#b9b4ff` / `#cfcadb` / `#2a3300` |
+| surface-inverse / -foreground | `#26222e` / `#fafaf8` (lifted so the card reads on the dark canvas) |
+| surface-inverse-border / -raised | `#3a3546` / `#322d3b` |
+| surface-inverse-muted / -eyebrow | `#c9c5d3` / `#b9b4ff` |
+| progress-soft | `#8f8aff` |
+| toast-danger | `#ff6b7a` |
 
-- Layout measurements: sidebar 236px (collapsed rail 64px), header 64px, page gutter 28px, `content-max` 1280px, `report-max` 960px (Reportes screen, tuned for print).
-- **Table density is fixed "comfortable" by product decision**, not shadcn's default compact density: row height 56px, cell padding 14px/16px. Encode as Tailwind theme values, not ad-hoc arbitrary classes per table.
+The semantic status tokens in dark are unchanged.
+| sidebar / sidebar-foreground | `#17151b` / `#f3f1f6` |
+| sidebar-primary / -foreground | `#2a2540` / `#c4beff` |
+| sidebar-accent / -foreground | `#2a2733` / `#f3f1f6` |
+| sidebar-border / sidebar-ring | `#2a2733` / `#8f8aff` |
+| shadow-popover | `0 8px 24px -8px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.04)` |
 
-### 1.4 Elevation
+Dark primary is `#8f8aff` with dark text `#0f0c1f`. The light violet `#4823ff` on the dark card is only 2.43:1, so it is not used there.
 
-5 shadow levels (`xs`/`sm`/`md`/`lg`/`xl`) over a blue-black base (`rgb(20 23 32 / α)`), not pure black. `focus-ring` = `0 0 0 3px rgb(90 93 224 / 0.22)` — uses the **accent** color, not a generic browser outline. `scrim` (modal backdrop) = dark overlay + `blur(4px)`.
+Borders: `--border` (`#d9d2ff`) for cards, frames, and dividers. `--border-subtle` (`#ede9ff`) for table rows and inner separators. `--input` is a stronger edge for form controls so the control boundary reaches 3:1 (WCAG 1.4.11). Lilac borders are decorative only (1.38:1 on the canvas; dark border on card 1.37:1) and are exempt from 1.4.11.
 
-### 1.5 Motion
+#### Contrast table
 
-Durations: `fast` 120ms, `base` 180ms, `slow` 280ms. Easing: `cubic-bezier(0.16, 1, 0.3, 1)` ("ease-out") for entrances, `ease-in-out` for continuous/looping motion. `prefers-reduced-motion` must disable all of the above globally — this is a hard accessibility requirement carried from the source system, not optional polish.
+Every ratio was computed with the WCAG 2.x relative-luminance formula. Thresholds: 4.5 for text, 3.0 for UI components and graphics. Re-run the computation if any token value changes.
+
+| Pair | Light | Dark |
+|---|---|---|
+| foreground/background | 17.20 | 16.87 |
+| foreground/card | 17.97 | 15.37 |
+| primary-fg/primary | 7.09 | 6.63 |
+| primary-fg/primary-hover | 8.67 | 8.79 |
+| primary as text / card | 7.09 | 5.95 |
+| primary as text / background | 6.79 | 6.53 |
+| primary as text / secondary | 5.98 | 5.04 |
+| primary as text / muted | 6.33 | 5.40 |
+| secondary-fg/secondary | 9.03 | 10.17 |
+| muted-fg/background | 6.45 | 7.85 |
+| muted-fg/card | 6.74 | 7.15 |
+| muted-fg/muted | 6.01 | 6.49 |
+| muted-fg/secondary | 5.68 | 6.06 |
+| muted-fg/accent | 5.91 | 6.06 |
+| accent-fg/accent | 15.76 | 13.03 |
+| input edge/card (3.0) | 3.57 | 3.32 |
+| input edge/background (3.0) | 3.41 | 3.65 |
+| input edge/muted (3.0) | — | 3.01 (borderline, OK) |
+| ring/background (3.0) | 6.79 | 6.53 |
+| ring/card (3.0) | 7.09 | 5.95 |
+| success fg/bg · solid/card · solid/bg | 7.84 · 5.02 · 4.80 | 8.64 · 7.74 · 8.50 |
+| warning fg/bg | 6.99 | 9.16 |
+| danger fg/bg · solid/card · solid/bg | 6.36 · 6.57 · 6.29 | 8.40 · 6.27 · 6.88 |
+| info fg/bg | 7.93 | 8.89 |
+| destructive text / danger-bg (button) | 5.75 | 5.78 |
+| success solid as dot / success-bg (3.0) | 4.49 | ≥5.63 |
+| sidebar-fg/sidebar | 17.20 | 16.15 |
+| muted-fg/sidebar | 6.45 | 7.51 |
+| active nav fg/bg | 9.43 | 8.46 |
+| highlight-fg/highlight · highlight-ink/highlight | 16.20 · 12.04 | 16.20 · 12.04 |
+| white/midnight · chartreuse/midnight | 17.00 · 15.32 | 15.55 · 14.01 (on `#26222e`) |
+| primary-ink / background · card · secondary | 8.19 · 8.56 · 7.22 | 9.94 · 9.06 · 7.68 |
+| foreground-soft / background · card | 10.38 · 10.85 | 11.82 · 10.78 |
+| surface-inverse-muted / inverse | 10.05 | 9.19 |
+| surface-inverse-eyebrow / inverse | 8.93 | 8.17 |
+| progress-soft / midnight | 4.87 | n/a |
+| avatar-1..5 with white text | 7.09 5.04 4.65 5.02 5.41 | same |
+| toast-danger / midnight | 6.18 | 6.18 |
+| active pill tab (white / `#18161a`) | 17.97 | 16.02 (inverted) |
+| count chip (ink / chartreuse) | 16.20 | 16.20 |
+| idle pill tab fg-soft / card | 10.85 | 10.78 |
+| th `#5e596b` / white | 6.74 | n/a |
+| KPI icon pairs (lilac · sky · lime · neutral) | 7.22 · 7.93 · 12.04 · 9.56 | n/a |
+| violet progress / lilac track | 5.98 | 5.04 (`#8f8aff` on `#2a2540`) |
+| chartreuse bar / midnight | 15.32 | n/a |
+| chart-1..8 / card (3.0) | 7.09 4.62 4.24 4.16 3.87 5.93 4.22 5.59 | 5.95 5.75 7.93 8.17 6.61 6.68 7.80 6.43 |
+| chart-1..8 / muted (event chip, 3.0) | 6.33 4.12 3.78 3.71 3.45 5.28 3.77 4.98 | 5.40 5.22 7.20 7.41 5.99 6.06 7.07 5.83 |
+
+**Known exception (WCAG 1.4.11):** a violet fill (`#4823ff`) on the Midnight surface is 2.40:1. It is accepted because the white label (7.09:1) identifies the control and the focus ring is the 3:1 indicator.
+
+Muted text uses `#5e596b` (light). The previous values `#898b91` (3.26:1) and `#9e99ab` (2.64:1) fail AA and must not return.
+
+### 1.2 Status to semantic map
+
+Fixed domain logic, not styling preference. It must match the Prisma enums in spec §6 exactly and must not vary by screen. Info is **blue**, so no status reads as an action color. `StatusPill` renders a Badge with no dot.
+
+| `ContractStatus` | Badge tone | | `PaymentStatus` | Badge tone |
+|---|---|---|---|---|
+| `confirmed` | `lime` (`bg-highlight text-highlight-ink`) | | `paid_in_full` | `success` |
+| `pre_contract` | `lilac` (`bg-secondary text-primary-ink`) | | `deposit_paid` | `warning` |
+| `completed` | `info` | | `partial` | `warning` ("Pago parcial") |
+| `cancelled` | `danger` | | `pending` | `danger` |
+
+The Spanish label for `pre_contract` stays "Pre-contrato" (not "Precontrato"). Destructive actions (delete, cancel) also use `danger`.
+
+### 1.3 Charts
+
+`chart-1`..`chart-8` have a fixed order; the same index must mean the same series in every chart. `chart-grid` is `#ede9ff` (light) and `#2a2733` (dark).
+
+| Index | Hue | Light | Dark |
+|---|---|---|---|
+| 1 | violet | `#4823ff` | `#8f8aff` |
+| 2 | rose | `#d6336c` | `#f06595` |
+| 3 | teal | `#0e8a7d` | `#2fc4b2` |
+| 4 | amber | `#c2620a` | `#f59f4c` |
+| 5 | blue | `#2f80ed` | `#5aa2ff` |
+| 6 | magenta | `#b4179c` | `#e879d6` |
+| 7 | green | `#4d8a1f` | `#7cc04a` |
+| 8 | slate | `#6b6578` | `#a19bb0` |
+
+`EVENT_TYPE_CHART_TOKEN` in `src/lib/event-type.ts` maps event types to these indices and is unchanged (indices only). `chart-1` equals primary in dark by design (wedding = brand violet). Chart-6 is magenta because a violet there was too close to chart-1. Map any chart library's series colors to `chart-1..8`; never use library defaults.
+
+### 1.4 Typography
+
+| Family | Token | Role |
+|---|---|---|
+| **Plus Jakarta Sans** | `--font-jakarta`, `font-heading` | Headings, display, KPI values, totals |
+| **Inter** | `--font-inter`, `font-sans` | UI, body, labels |
+| **Roboto Mono** | `--font-mono` | Folios (`03142`, `PG-0031`), IDs, audit trails |
+
+Load through `next/font/google`. There is no `font-display` token; use `font-heading`. Schibsted Grotesk and Geist are dropped.
+
+App type scale:
+
+| Use | Spec |
+|---|---|
+| Hero `h1` | Jakarta 700, 40px (44px `lg`), leading 1.05, `-0.035em` |
+| Hero lede | Inter 300, 17-19px, `text-foreground-soft`, `-0.01em` |
+| Section title | Jakarta 700, 20-22px, `-0.02em` |
+| Card and dialog title | Jakarta 700, 20px |
+| Body | Inter 400, 14-15px |
+| Label | Inter 600, 13px |
+| Eyebrow | Inter 700, 12px, uppercase, `0.06em`, `text-primary-ink` |
+| Table head | Inter 700, 11px, uppercase, `0.06em` |
+| KPI value | Jakarta 700, 30px, `-0.03em`, `tabular-nums` |
+| Showcase figure | Jakarta 700, 34-38px, `-0.03em` |
+| Mono | Roboto Mono for folios and IDs (`tracking-normal`) |
+
+Weights 400/500/600/700. Uppercase only for micro-labels.
+
+### 1.5 Spacing
+
+4px base. Card padding 24px (`--card-spacing` 6; 16px for `size="sm"`). Page gutter 20px mobile, 40px from `md`, `content-max` 1280px, `report-max` 960px (Reportes, print).
+
+### 1.6 Radii
+
+`--radius: 0.75rem`. Explicit px scale in `@theme inline`:
+
+| Token | px | Applies to |
+|---|---|---|
+| `sm` | 6 | small chips, checkbox |
+| `md` | 8 | |
+| `lg` | 12 | Inputs, selects, textareas, nav items |
+| `xl` | 16 | Menus, popovers, dropdown, select popup |
+| `2xl` | 20 | Cards, dialogs, table frames, KPI cards |
+| `3xl` | 24 | |
+| `4xl` | 28 | |
+| `full` | | Buttons, badges, pills, avatars |
+
+### 1.7 Elevation
+
+**Flat.** Surfaces (cards, tables, KPI cards, calendar) have a border and no shadow. `--shadow-sm` and `--shadow-md` do not exist. Only floating layers (popover, select, dropdown, dialog, tooltip) use `shadow-popover`, which separates menus from white cards beneath them.
+
+### 1.8 Layout
+
+Sidebar 240px (`md:w-60`; collapsed rail 64px). Pages use `Page` (max 1280px) with a non-sticky `PageHero`.
+
+### 1.9 Motion
+
+Durations: `fast` 120ms, `base` 180ms, `slow` 280ms. Easing `cubic-bezier(0.16, 1, 0.3, 1)` for entrances. `prefers-reduced-motion` disables all motion globally. This is a hard accessibility requirement. No press-translate nudges on buttons; interactive cards do not move on hover.
+
+### 1.10 Numbers
+
+`font-variant-numeric: tabular-nums` applies globally to `body`, not only to `Money`, so every digit aligns. Tables and totals rely on it.
+
+### 1.11 Theming
+
+- Dark mode uses `next-themes` (class attribute), `defaultTheme="system"`, `enableSystem`, persisted in `localStorage`.
+- The toggle (Sistema / Claro / Oscuro) lives in the user chip menu in the sidebar.
+- **Light-only routes** ignore the stored and system theme: `/login`, `/precontrato`, `/contracts/view/*`, `/comprobantes/view/*` (and their not-found pages). Defined in `LIGHT_ONLY_PREFIXES` in `src/lib/theme.ts`; one root `ThemeProvider` forces `light` there. No toggle is shown on these routes.
+- Generated assets (contract image, receipt image, emails) are always light, regardless of theme.
+- `suppressHydrationWarning` on `<html>`. Density and accent-color user toggles are not built.
 
 ---
 
-## 2. Component conventions
+## 2. Components
 
-Base every component on shadcn/ui primitives where one exists; extend rather than replace. **Correction (discovered during Sprint 2 implementation, 2026-09-05)**: this project's shadcn install uses `@base-ui/react` (Base UI, `style: "base-nova"` in `components.json`), not Radix — Radix was assumed when this document was first written. Every "Radix" reference below means "this project's Base UI primitive," and API details (overlay/backdrop props, composition pattern) should be checked against `@base-ui/react`'s actual docs, not Radix's. Three components are **domain components**, not visual-only — they encode business rules and must be built with the real Prisma enums, not left as generic UI:
+Base every component on shadcn/ui primitives where one exists; extend rather than replace. This project's shadcn install uses `@base-ui/react`, not Radix, so every "Radix" assumption must be checked against Base UI's actual API. Every cva variant name is kept across the redesign.
+
+### Visual components (primitives)
+
+- **Button:** `rounded-full font-semibold`, no press nudge, focus `ring-3 ring-ring/30`. Sizes: default `h-10 px-5`, `lg` `h-10.5 px-5.5` (42px), `sm` `h-9 px-4`, `xs` `h-7`; icon sizes `size-10` / `size-9` / `size-7` / `size-10.5`. Variants: `default` (`bg-primary text-primary-foreground hover:bg-primary-hover`), `outline` (1.5px violet border, `text-primary`, hover `bg-secondary`), `secondary`, `ghost`, `destructive` (`bg-danger-bg text-danger-fg`), `link` (`text-primary`), and `cobro` (green, "registrar pago" domain action). Filled buttons are ALWAYS violet; chartreuse is never an action fill. There is no `brand` variant.
+- **Card:** `rounded-2xl border border-border bg-card`, no ring and no shadow, `--card-spacing` 6. `interactive`: `hover:border-primary/50 hover:bg-accent/40`, only for truly clickable cards. Title Jakarta 700 20px `-0.02em`. Footer `bg-muted/60` with a subtle top border.
+- **Badge:** `h-6 rounded-full px-3 text-xs font-semibold`, semantic tones plus `ink` (privileged roles), `lime` and `lilac` (contract status).
+- **Dialog:** overlay `bg-foreground/30 backdrop-blur-xs` (dark: `bg-black/60`); popup `rounded-2xl border border-border bg-popover p-5 shadow-popover`; footer `bg-muted/60`, cancel (ghost) left and primary right.
+- **Dropdown / Select popup / Tooltip:** `rounded-xl border border-border shadow-popover`.
+- **Alert:** `bg-{tone}-bg text-{tone}-fg`. State the cause and a suggested action. Use for persistent state, never for transient results (see Feedback).
+- **EmptyState:** Lucide icon at 26px in a `bg-muted` circle. Never an illustration or emoji.
+- **Checkbox / Switch:** checked is `bg-primary`; the switch thumb uses `ring-1 ring-border`.
+
+### Expressive app components
+
+Page-level components live in `src/components/`; primitives in `src/components/ui/`. Evolve existing primitives rather than duplicating them.
+
+- **Inputs / Select trigger / Textarea:** `h-11` (login `h-11.5`), `px-3.5`, 15px, `rounded-lg border-input bg-card`. Focus `border-primary inset-ring-[0.5px] inset-ring-primary ring-4 ring-secondary` (1.5px violet edge plus a 4px lilac halo, no layout shift). Error `aria-invalid:border-destructive aria-invalid:inset-ring-[0.5px] aria-invalid:inset-ring-destructive`. Label 13px 600; `FieldError` 13px 500 `text-destructive`. In-table editors pass `className="h-9"`.
+- **Table:** head `h-10 text-[11px] font-bold tracking-[0.06em] uppercase text-muted-foreground`, no fill, `border-y border-border-subtle`; cell `px-3 py-3 first:pl-6 last:pr-6`; row `border-b border-border-subtle hover:bg-accent/60`. Wrap in `TableFrame` (`overflow-x-auto rounded-2xl border border-border bg-card`). Mandatory Spanish `emptyLabel`.
+- **Page** (`page.tsx`): `{ children; className? }`. Container `mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-5 pt-6 pb-10 md:px-10 md:pt-9 md:pb-14`. Single owner of page padding.
+- **PageHero** (`page-hero.tsx`): `{ eyebrow?; eyebrowIcon?; title; description?; meta?; back?: { href; label }; actions?; size?: "default" | "lg" }`. Not sticky. Back link 14px 500 `text-primary-ink` ("← Contratos"). Eyebrow per §1.4; a folio inside it is `font-mono tracking-normal`. Layout `flex flex-wrap items-end justify-between gap-5`. Replaces `PageHeader`.
+- **AlertBar** (`alert-bar.tsx`): `{ children; action?: { label; href } }`. `role="status"`, `bg-highlight text-highlight-foreground`, min-h-10, 13px 500, centered, 6px ink dot, underlined 600 action link. Dashboard only; real alerts only.
+- **ShowcaseCard** (`showcase-card.tsx`): `{ eyebrow: string; aside?; children; className? }`. `<section aria-label={eyebrow}>`, `rounded-2xl bg-surface-inverse text-surface-inverse-foreground border border-surface-inverse-border p-6 gap-4`. Eyebrow `text-surface-inverse-eyebrow`, secondary text `text-surface-inverse-muted`, figures per §1.4. **Maximum one per page.** Filled buttons inside stay violet.
+- **TintedSection** (`tinted-section.tsx`): `{ eyebrow?; title; action?: { label; href }; children }`. `rounded-2xl bg-secondary p-6 gap-4`, h2 Jakarta 700 22px; inner tiles `bg-card rounded-2xl p-4.5`, no border.
+- **AvatarTile** (`avatar-tile.tsx`): `{ name; size?: "sm" | "md" | "lg" }` (32/34/36px). `rounded-full text-white text-xs font-semibold`, bg `bg-avatar-{1..5}`. Initials from `src/lib/initials.ts`; tone from `avatarToneFor` in `src/lib/avatar-tone.ts` (djb2 hash of the trimmed, lowercased, NFC-normalized name, mod 5), so a name always gets the same color. `aria-hidden` because the name is always adjacent.
+- **Tabs:** `TabsList variant="pill"` for section and filter tabs. List `flex flex-wrap gap-1.5`; tab `h-9.5 rounded-full` 13px 600; idle `bg-card border border-border text-foreground-soft`; active `bg-foreground text-background`; count chip 22px, idle `bg-secondary text-primary-ink`, active `bg-highlight text-highlight-foreground`. The ink underline remains the default and is used for nested tabs.
+- **ChoicePills** (`ui/choice-pills.tsx`): `{ value; onValueChange; options; name?; invalid?; aria-label?; aria-labelledby? }` on Base UI `radio-group`. Pill `h-10 px-4.5 rounded-full` 14px 600; unchecked `bg-card border border-input`, checked `bg-primary text-primary-foreground`; invalid `border-destructive`.
+- **Stepper (pills):** `rounded-full` pills `h-9.5` with a 26px number circle, no connector lines. Done `bg-secondary` with a Check circle; current `bg-foreground text-background` with a chartreuse number and `aria-current="step"`; pending `bg-card border border-border`.
+- **KpiCard:** `rounded-2xl border bg-card p-5`. Optional `iconTone` (`lilac` | `sky` | `lime` | `neutral`) in a 36px circle. Value Jakarta 700 30px; label 13px 500 muted below it. Delta with ▲/▼.
+- **DeliveryRow** (`delivery-row.tsx`): `{ label; note; state: "ok" | "error"; action? }`. 28px dot (ok: success + Check; error: danger + "!"), note muted or `text-danger` on error, rows `border-t border-border-subtle py-2.5`. The error action is the retry button.
+- **StatusPill:** Badge per §1.2, `kind: "contrato" | "pago"`, no dot.
+- **Progress:** `surface?: "light" | "dark"`, `tone: "auto"`. Light: under 100% `accent` (violet), 100% and over `success`, track `bg-secondary`. Dark: 50% and over `highlight`, under 50% `soft`, track `bg-surface-inverse-track`. Height h-2 (h-2.5 in the showcase).
+- **Sidebar / UserChip:** brand mark is a 32px violet circle "T" plus a two-line wordmark. Items `h-10 rounded-full px-3.5 gap-3` 14px 500 `text-foreground-soft`; active `bg-sidebar-primary text-sidebar-primary-foreground font-semibold`. Group labels are 11px eyebrows. UserChip is `rounded-2xl border border-border bg-card p-2.5` with an AvatarTile and the "Tema" radio menu. Sign-out stays a direct icon action.
+
+### Feedback
+
+`src/lib/notify.ts` is the single owner of toast rules. No component imports `sonner` directly; ESLint `no-restricted-imports` allows it only in `src/components/ui/sonner.tsx` and `src/lib/notify.ts`.
+
+```ts
+notify.success(message: string, opts?: { description?: string }): void // 4000 ms
+notify.error(message: string, opts?: { description?: string }): void   // persistent, closeButton
+```
+
+A single `<Toaster />` is mounted in the root layout. Toasts are always the dark Midnight style (`theme="dark"`, bottom-right, `containerAriaLabel="Notificaciones"`): chartreuse success icon, `toast-danger` error icon. Copy is past tense with a period, no "¡", no emoji.
+
+| Situation | Channel |
+|---|---|
+| Transient action success (guardado, enviado, copiado, reintento ok) | `notify.success` |
+| Action or server failure outside a dialog | `notify.error` (persistent); the retry button stays in place |
+| Field validation | Inline `FieldError` under the field |
+| Form-level error inside a dialog | Inline in the dialog |
+| Persistent state (delivery row "WhatsApp enviado", payments due, Google disconnected, edit blocked) | Inline row, `AlertBar` or `Alert` |
+| Not-found or empty | `EmptyState` |
+
+A toast announces an event; inline text describes a state.
+
+### Domain components
 
 | Component | Domain rule |
 |---|---|
-| `StatusPill` | Takes `kind: "contrato" \| "pago"` and a `ContractStatus`/`PaymentStatus` value; renders the fixed semantic mapping in §1.1. The two vocabularies must never be mixed in one component instance. |
-| `Money` | Single source of truth for monetary formatting: `Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' })`, tabular-nums, `$`/`−$`/`+$` sign prefixing. Do not call `Intl.NumberFormat` ad hoc elsewhere — this matches the existing rule in spec §7 for contract image generation, extended to on-screen rendering. |
-| `Icon` | Thin wrapper around `lucide-react` (already a viable dependency choice — confirm the ~25 icon names used by the source kit exist in whatever version is installed at implementation time), fixed `strokeWidth={1.75}`. |
-
-Other components, with what needs to be added beyond shadcn's defaults:
-
-| Component | shadcn base | Extra needed |
-|---|---|---|
-| `Button` | `Button` | Add two variants beyond shadcn's default/secondary/destructive/outline/ghost/link: **`brand`** (magenta, marketing/login only — see §1.1's brand-color rule) and **`cobro`** (green, "registrar pago" domain action). Extend `buttonVariants` (cva), don't fork the component. |
-| `Card` | `Card` | Add an `interactive` state (hover: elevate + slight `translateY`) — only for cards that are actually clickable; non-interactive cards must not move on hover. |
-| `Badge` | `Badge` | Add `tone: ink` for "privileged role" (used for `Super Usuario` in the users table) alongside the standard neutral/success/warning/danger/info tones. |
-| `Input` / `Select` / `Textarea` | shadcn form primitives | Focus state uses `accent-500` border + the accent `focus-ring` from §1.4. Decide at implementation time whether `Select` stays a styled native `<select>` or adopts shadcn's combobox — prefer the shadcn one for consistency unless a specific screen needs native `<select>` behavior. |
-| `Field` | shadcn `FormItem`/`FormLabel`/`FormMessage` (via react-hook-form + zod, per spec §3) | Direct mapping, no gap. |
-| `Checkbox` / `Switch` | shadcn | Visual restyle only (icon-based check mark) — shadcn's interaction logic is already correct, don't reimplement it. |
-| `DataTable` | shadcn `Table` + `@tanstack/react-table` (or equivalent) | Sticky header, uppercase + `caps` tracking headers, fixed "comfortable" density (§1.3), zebra striping optional per screen, mandatory Spanish `emptyLabel` per table (e.g. "Ningún contrato coincide con los filtros."). The source prototype has no pagination/sorting — decide per screen at implementation time whether the real data volume needs it. |
-| `KpiCard` | Custom (no direct shadcn equivalent) | `label`, `value` (can embed a `Money`), `delta` shown with unicode arrows (▲/▼), never icon glyphs for the delta itself. |
-| `ProgressBar` | shadcn `Progress` | Add a `tone: "auto"` mode for collection-progress bars that steps through amber → indigo → green by percentage (flat color bands, not a gradient) — this is domain logic (payment collection status), not a generic loading bar. |
-| `Alert` | shadcn `Alert` | Content rule, not a prop: every alert body must state cause + suggested action — never just a status statement. |
-| `Dialog` | shadcn `Dialog` (Base UI) | **Correction (Sprint 2, 2026-09-05)**: this project's shadcn `Dialog` overlay already applies `backdrop-filter: blur` out of the box (Base UI's `Backdrop`, via `supports-backdrop-filter:backdrop-blur-xs` in the generated component) — no manual addition needed, contrary to what this doc originally assumed. Footer layout is fixed: cancel (ghost) on the left, primary action on the right. |
-| `EmptyState` | Custom (no direct shadcn equivalent) | Lucide icon at 26px inside a `neutral-100` circle — never an illustration or emoji. |
-| `PageHeader` | Custom (no shadcn equivalent) | Sticky top, 64px, `title`/`subtitle`/`breadcrumb`/`actions` — this is the per-screen header pattern used by every screen in the source kit; build once, reuse everywhere. |
-| `SidebarNav` | Custom (no shadcn equivalent) | Fixed 236px, sections separated by group labels (source kit groups: unlabeled top-level, "Catálogo", "Administración"), numeric badges (e.g. pending payments count), footer user chip with role label. |
-| `Tabs` | shadcn `Tabs` (Base UI) | Underline uses `--ink`, not `--accent` — confirmed intentional in the source, not a bug; carry it over as-is. |
+| `StatusPill` | Takes `kind: "contrato" \| "pago"` and a `ContractStatus`/`PaymentStatus`; renders the fixed mapping in §1.2. The two vocabularies are never mixed in one instance. |
+| `Money` | Single source of monetary formatting: `Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' })`, tabular-nums, `$`/`−$`/`+$` prefixes. Never call `Intl.NumberFormat` ad hoc. |
+| `Icon` | Thin wrapper over `lucide-react`, fixed `strokeWidth={1.75}`. |
 
 ---
 
 ## 3. Content and voice rules
 
-These apply to every piece of UI copy, equally binding as the visual tokens above:
+These apply to every piece of UI copy, equally binding as the visual tokens:
 
 - **Formal address ("usted"), never "tú"** — this refines spec §0's "product-facing text is in Spanish (Mexico)" with a specific register.
 - Sentence case on buttons and labels; **UPPERCASE + `caps` tracking only for micro-labels** (table headers, section eyebrows) — never for buttons, titles, or body text.
-- Dates: `dd/mm/aaaa`.
-- Folios/IDs in the mono family (§1.2). **Correction (2026-09-19)**: contract folios have no prefix — they are a plain 5-digit zero-padded consecutive number starting at `03000` (e.g. `03142`), a code constant (`FOLIO_START` in `src/lib/contracts/folio.ts`) continuing the client's legacy paper numbering. Always display the folio verbatim as stored — never re-pad or strip digits. Payment folios keep the `PG-####` prefix (unaffected by this correction).
+- Dates: `dd/mm/aaaa`, always through `formatDateShort` / `formatDateTimeShort` in `src/lib/dates.ts` (es-MX, 2-digit day and month, UTC for date-only values). Never use `dateStyle: "short"` (2-digit year). Hero meta may prefix a long weekday ("Sábado 13/12/2026").
+- Folios/IDs in the mono family (§1.4). **Correction (2026-09-19)**: contract folios have no prefix — they are a plain 5-digit zero-padded consecutive number starting at `03000` (e.g. `03142`), a code constant (`FOLIO_START` in `src/lib/contracts/folio.ts`) continuing the client's legacy paper numbering. Always display the folio verbatim as stored — never re-pad or strip digits. Display it in `font-mono tabular-nums`, never as "#03241" or "C-". Payment folios keep the `PG-####` prefix (as stored by `nextPaymentFolio`), also mono.
+- The label "Pre-contrato" is kept as in the code (not "Precontrato").
+- Event types come from `EVENT_TYPE_LABEL` only.
+- Toast copy: past tense plus a period.
 - No emoji, anywhere in product UI.
 - Tone: concrete and numeric, never alarmist — this directly constrains how `Alert` and `EmptyState` copy should read (state the number/fact, then the action, not a dramatized warning).
 
 ---
 
-## 4. Screen reference (for future sprints — not built yet)
+## 4. Screen reference
 
-This maps the source kit's screens to spec §13's roadmap, so whoever picks up each sprint knows which mockup to consult and which real tables it touches. **None of this is implemented; this table exists to save re-discovery time later.**
+Derived from the five approved mockups (InicioLinea, ContratosLinea, NuevoContratoLinea, DetalleLinea, LoginLinea).
 
-| Source kit screen | Spec §13 sprint | Real tables involved | Notes |
+| Screen | Spec §13 sprint | Real tables | Notes |
 |---|---|---|---|
-| `AppShell` | Cross-cutting (build once, first sprint that needs layout) | — | Sidebar nav structure: unlabeled top items, "Catálogo" group, "Administración" group; footer shows user name + role |
-| `Login` | Sprint 2 (auth-roles) | `users` | Split layout: form left, feature bullets right |
-| `Dashboard` | Sprint 8 | `contracts`, `payments`, `price_lists` | 4 KPIs, alert on near-event unpaid contracts, recent-contracts table, chart of revenue by price list |
-| `Contratos` (list) | Sprint 4 (contract creation flow) or Sprint 8, whichever lands the contracts list UI first | `contracts` | Tabs by `contract_status` with counts, filters (search, event type, price list, payment status), table shows both status pills separately + computed balance |
-| `ContratoDetalle` | Same as above | `contracts`, `contract_packages`, `payments`, `notes`, `google_connection` fields on `contracts` | Internal tabs (Resumen/Pagos/Notas/Historial); right column: balance card with `ProgressBar` + "Registrar pago" action, document/backup status card |
-| `RegistrarPagoDialog` | Same as above | `payments` | Alert must state the business rule from spec §8: first payment moves `contract_status` to `confirmed` |
-| `Pagos` (list) | Sprint 8 | `payments` | 3 KPIs (collected / outstanding / overdue), global payments table |
-| `Calendario` | Sprint 6 (Google Master integration) | `contracts` (event_date, event_type), `calendar_event_id` | Custom month grid, events colored by `event_type` via `chart-N` |
-| `Reportes` | Sprint 8 | `contracts`, `payments`, `users` | Width capped at `report-max` (960px) for print; per-user summary + period contracts table |
-| `Configuracion` | Sprint 6 (Google connection) / Sprint 2 (users table) | `google_connection`, `users` | Google Master connection card must show `last_error` per spec §6.13; users table needs the `ink`-toned role badge for `super`; confirms spec §5's rule that the reconnect banner is visible to all roles but only actionable by `super` |
+| `AppShell` | Cross-cutting | — | 240px sidebar: brand mark, pill nav items, "Catálogo" and "Administración" group eyebrows; footer user chip with AvatarTile, role and theme menu |
+| `Login` | Sprint 2 | `users` | Light-only split. Left: bone, brand mark, eyebrow, hero `h1`, lede, form (email + password only, `h-11.5` inputs, full-width `lg` submit, footnote "¿No tiene cuenta? Un administrador debe crearla por usted."). Right: full-bleed Midnight panel, chartreuse eyebrow, Jakarta 44 line, decorative `aria-hidden` mini collections card (generic initials and bars, no names or amounts), check bullets in violet circles |
+| `Dashboard` | Sprint 8 | `contracts`, `payments`, `price_lists` | `AlertBar` for near-event unpaid (dashboard only); `PageHero` lg with greeting; ShowcaseCard "Cobranza en vivo" (confirmed, balance due, upcoming, soonest first, top 4) next to a 2x2 KpiCard grid; TintedSection "Próximos eventos"; recent contracts and revenue cards |
+| `Contratos` (list) | Sprint 4 or 8 | `contracts` | Pill tabs by status with counts, rounded-full search, filter row, table: Cliente (AvatarTile, mono folio · phone), Pagado (light Progress + %), Saldo, Anticipo acordado; footer "Mostrando {n} de {total} contratos" |
+| `ContratoDetalle` | Same | `contracts`, `contract_packages`, `payments`, `notes` | `PageHero` with back link, eyebrow "Contrato {folio} · {tipo}", two StatusPills and date · time · place; pill tabs; right column ShowcaseCard "Estado de cuenta" (balance, dark Progress, PG- list, register payment) and Card "Documento y respaldos" of DeliveryRows |
+| `Nuevo contrato` (wizard) | Sprint 4 | `contracts` | Hero eyebrow "Nuevo contrato · Paso n de N", Stepper pills, Card sections, event type as ChoicePills, ShowcaseCard "Resumen del pedido" with a lime Anticipo chip, outline "Atrás" and `lg` "Continuar" |
+| `RegistrarPagoDialog` | Same | `payments` | Alert states the spec §8 rule: first payment moves status to `confirmed`. Errors inline in the dialog; success via `notify.success` |
+| `Pagos` (list) | Sprint 8 | `payments` | 3 KPIs, global payments table |
+| `Calendario` | Sprint 6 | `contracts` | Flat month grid, events colored by `event_type` via `chart-N` |
+| `Reportes` | Sprint 8 | `contracts`, `payments`, `users` | Width capped at `report-max`; KpiCards with `iconTone` |
+| `Configuracion` | Sprint 6 / 2 | `google_connection`, `users` | Connection card shows `last_error` (spec §6.13); `ink` badge for `super` |
+| Public pages | — | — | `/precontrato`, viewer, receipt: light-only; hero type and `formatDateShort`; no ShowcaseCard on viewer and receipt; the contract/receipt image frame is `rounded-2xl border border-border`, neutral, no shadow |
 
 ---
 
-## 5. Open implementation decisions (resolve when the relevant sprint starts)
+## 5. Rules (do / don't)
 
-These are flagged, not resolved, so implementation doesn't stall rediscovering them:
-
-1. **Theming scope**: light/dark only, via `next-themes` — the source system's density and accent-color "Tweaks" axes are explicitly **not** ported (confirmed decision, 2026-09-05). Do not build a theme-tweaks panel unless this decision is revisited.
-2. **`Select` component**: native `<select>` restyle vs. shadcn's Base UI-based combobox — decide per-screen if needed, default to the shadcn combobox for consistency.
-3. **DataTable pagination/sorting**: the source kit has neither. Decide based on real data volume when the first data-heavy table ships (`Contratos` or `Pagos`).
-4. **Chart library**: deferred to the Dashboard sprint (Sprint 8). Whatever is chosen, map series colors to `chart-1..8` (§1.1) rather than the library's defaults.
-5. **Icon audit**: confirm the ~25 Lucide icon names used by the source kit exist in whatever `lucide-react` version is installed when a screen is actually built (the version pinned during Sprint 1 was `^1.34.0` — re-check if it has since changed).
+- Do use semantic Tailwind classes (`bg-primary`, `text-muted-foreground`, `border-border`). Don't write `var(--x)` arbitrary classes.
+- Do use `font-heading` for display. Don't use `font-display` (it no longer exists).
+- Violet is the **only** filled CTA. Don't add a second filled action color.
+- Chartreuse is allow-listed: AlertBar, the Confirmado pill, the active tab count chip, the current step number, dark-surface progress, ShowcaseCard chips, the login eyebrow, and the toast success icon. Never an action fill, never text on a light surface.
+- Filled means violet.
+- One ShowcaseCard per page.
+- Feedback goes through `notify` (see Feedback); never import `sonner` directly.
+- Flat surfaces: no `shadow-sm`/`shadow-md` or `ring-foreground/10` on cards, tables, or KPI cards. `shadow-popover` is for floating layers only.
+- Wrap tables in `TableFrame`; don't copy the class string.
+- Dates are `dd/mm/aaaa` via `formatDateShort`; copy uses "usted".
+- Don't use text colors below AA. Muted text is `text-muted-foreground`.
+- Info is blue, never violet.
+- Section and filter tabs use `variant="pill"`; the ink underline remains for nested tabs.
+- Don't mix `ContractStatus` and `PaymentStatus` vocabularies.
+- No emoji in product UI.
+- Don't restyle the generated assets (contract image, receipt image, emails) from tokens.
 
 ---
 
-## Source provenance
+## 6. Open decisions
 
-- Claude Design project: **"Sistema de diseño de pagos"**, id `81e6cdfa-ebd0-4831-88cb-efc2b6195d49`.
-- Reviewed and synthesized into this document: 2026-09-05.
-- The prototype (`ui_kits/app/*.jsx`, `tokens/*.css`, `guidelines/*.html`) is the design *intent* source of truth. This markdown file is the *implementation rules* derived from it for this specific stack — when the two conflict, this file wins for anything stack-specific (font loading mechanism, component library choice, etc.); the source project wins for anything purely visual/tonal (colors, spacing, copy voice) that this file might have under-specified.
+Resolved:
+
+1. Mono font stays Roboto Mono.
+2. Chart palette rebuilt around violet, AA-checked (§1.3).
+3. Dark mode defaults to the system setting; the toggle is in the user chip menu.
+4. Cards are white on the bone canvas with lilac borders, no shadows.
+5. The `brand` button variant was removed; use `default`.
+6. The login side panel is Midnight Surface with a chartreuse eyebrow, not violet.
+7. Expressive layer adopted from the five mockups: pill tabs and steppers, ShowcaseCard, PageHero, toasts via `notify`.
+8. "Pre-contrato" label kept; the login mini card is decorative; the AlertBar is dashboard-only.
+
+Pending:
+
+1. `Select`: shadcn Base UI combobox vs a styled native `<select>`, decided per screen (default to the Base UI one).
+2. `DataTable` pagination and sorting: decide on real data volume.
+3. Chart library: chosen in the Dashboard sprint; map to `chart-1..8`.
+4. Verify Plus Jakarta Sans exposes the `tnum` feature for KPIs and totals; if not, set those numbers in Inter and record the fallback here.
+
+---
+
+## Provenance
+
+- Style reference: an external `DESIGN.md` (colors, type, radii, layout), used as design data only.
+- Rewritten: 2026-12-08, replacing the earlier version of this document. The §3 voice rules and the status-to-Prisma-enum map carry over unchanged in substance.
+- This file is the *implementation rules* source for this stack. Stack-specific choices (font loading, component library) are defined here.

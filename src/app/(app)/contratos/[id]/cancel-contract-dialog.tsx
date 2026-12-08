@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
+import { notify } from "@/lib/notify";
 
 import { cancelContract } from "./actions";
 import { cancelContractSchema, type CancelContractValues } from "./schema";
@@ -67,6 +68,7 @@ export function CancelContractDialog({ contractId, isPaidInFull }: CancelContrac
     }
     // No `reset()` on success: the page revalidates into its cancelled state,
     // where this dialog is no longer rendered at all.
+    notify.success("Contrato cancelado.");
     setOpen(false);
   }
 

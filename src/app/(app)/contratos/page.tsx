@@ -1,20 +1,19 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Plus } from "lucide-react";
 
 import { auth } from "@/lib/auth";
 import { scopeToOwner } from "@/lib/authorization";
 import { HOUSE_USER_EMAIL } from "@/lib/contracts/house-user";
+import { formatDateShort, toIsoDate } from "@/lib/dates";
 import { normalizeMexicanMobile } from "@/lib/phone";
 import { prisma } from "@/lib/prisma";
 import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/components/page-header";
+import { Icon } from "@/components/ui/icon";
+import { Page } from "@/components/page";
+import { PageHero } from "@/components/page-hero";
 
 import { ContractsListView, type ContractRow } from "./contracts-list-view";
-
-// `eventDate` is `@db.Date`, materialised as UTC midnight — timeZone: "UTC"
-// avoids the local-timezone shift that would otherwise print the day
-// before the real one on a negative-UTC-offset host.
-const dateFormatter = new Intl.DateTimeFormat("es-MX", { dateStyle: "short", timeZone: "UTC" });
 
 interface ContratosPageProps {
   // Same `searchParams` pattern as catalogo/page.tsx. Read only to seed the
@@ -67,10 +66,13 @@ export default async function ContratosPage({ searchParams }: ContratosPageProps
     folio: contract.folio,
     clientName: contract.clientName,
     eventType: contract.eventType,
-    eventDateLabel: dateFormatter.format(contract.eventDate),
+    eventDateLabel: formatDateShort(toIsoDate(contract.eventDate)),
     contractStatus: contract.contractStatus,
     paymentStatus: contract.paymentStatus,
+    total: Number(contract.total),
+    deposit: Number(contract.deposit),
     balance: Number(contract.balance),
+    clientMobile: contract.clientMobile?.trim() || null,
     priceListId: contract.priceListId,
     priceListName: contract.priceList.name,
     createdByName: contract.createdBy.name,
@@ -95,34 +97,34 @@ export default async function ContratosPage({ searchParams }: ContratosPageProps
   const isSuper = session.user.role === "super";
 
   return (
-    <>
-      <PageHeader
+    <Page>
+      <PageHero
+        eyebrow={`${rows.length} ${rows.length === 1 ? "contrato" : "contratos"}`}
         title="Contratos"
-        subtitle={
+        description={
           isSuper
-            ? `Todos los contratos del sistema (${rows.length}).`
-            : `Sus contratos creados (${rows.length}).`
+            ? "Busque, filtre y dé seguimiento a cada contrato del sistema y sus pagos."
+            : "Busque, filtre y dé seguimiento a sus contratos y sus pagos."
         }
         actions={
           <Button size="lg" render={<Link href="/contratos/nuevo" />}>
+            <Icon icon={Plus} className="size-4" />
             Nuevo contrato
           </Button>
         }
       />
-      <div className="mx-auto w-full max-w-[1280px] px-7 py-6">
-        <ContractsListView
-          contracts={rows}
-          showCreatedBy={isSuper}
-          initialFilters={{
-            estado: estado ?? "todos",
-            q: q ?? "",
-            tipoEvento: tipoEvento ?? "todos",
-            listaPrecios: listaPrecios ?? "todos",
-            estatusPago: estatusPago ?? "todos",
-            pendientes: pendientes === "1",
-          }}
-        />
-      </div>
-    </>
+      <ContractsListView
+        contracts={rows}
+        showCreatedBy={isSuper}
+        initialFilters={{
+          estado: estado ?? "todos",
+          q: q ?? "",
+          tipoEvento: tipoEvento ?? "todos",
+          listaPrecios: listaPrecios ?? "todos",
+          estatusPago: estatusPago ?? "todos",
+          pendientes: pendientes === "1",
+        }}
+      />
+    </Page>
   );
 }

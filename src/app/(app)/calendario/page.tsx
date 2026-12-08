@@ -4,7 +4,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { auth } from "@/lib/auth";
 import { scopeToOwner } from "@/lib/authorization";
-import { PageHeader } from "@/components/page-header";
+import { Page } from "@/components/page";
+import { PageHero } from "@/components/page-hero";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { EVENT_TYPE_CHART_TOKEN, EVENT_TYPE_LABEL } from "@/lib/event-type";
@@ -123,10 +124,10 @@ export default async function CalendarioPage({ searchParams }: CalendarioPagePro
       : `${count} ${count === 1 ? "evento" : "eventos"} en ${monthName(month)}.`;
 
   return (
-    <>
-      <PageHeader
+    <Page>
+      <PageHero
         title="Calendario"
-        subtitle={subtitle}
+        description={subtitle}
         actions={
           <>
             <Button
@@ -137,7 +138,7 @@ export default async function CalendarioPage({ searchParams }: CalendarioPagePro
             >
               <Icon icon={ChevronLeft} />
             </Button>
-            <span className="min-w-[9.5rem] rounded-lg border px-3 py-1.5 text-center text-sm font-medium">
+            <span className="min-w-[9.5rem] rounded-full border border-border bg-card px-4 py-2 text-center text-sm font-semibold">
               {monthLabel(month)}
             </span>
             <Button
@@ -151,7 +152,7 @@ export default async function CalendarioPage({ searchParams }: CalendarioPagePro
           </>
         }
       />
-      <div className="mx-auto w-full max-w-[1280px] px-7 py-6">
+      <div className="flex flex-col gap-6">
         {legend.length > 0 ? (
           <ul className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2">
             {legend.map(([eventType]) => (
@@ -165,6 +166,6 @@ export default async function CalendarioPage({ searchParams }: CalendarioPagePro
         <MonthGrid month={month} eventsByDay={eventsByDay} todayDay={todayDay} />
         <DayList month={month} eventsByDay={eventsByDay} todayDay={todayDay} />
       </div>
-    </>
+    </Page>
   );
 }

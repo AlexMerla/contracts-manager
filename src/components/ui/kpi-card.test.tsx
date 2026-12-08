@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { CalendarDays } from "lucide-react";
+
 import { KpiCard } from "@/components/ui/kpi-card";
 
 describe("KpiCard (spec Requirement 9)", () => {
@@ -35,5 +37,14 @@ describe("KpiCard (spec Requirement 9)", () => {
     expect(html).not.toContain("▼");
     expect(html).not.toContain("text-success");
     expect(html).not.toContain("text-danger");
+  });
+
+  it("iconTone paints the round icon tile with the tone classes", () => {
+    const html = renderToStaticMarkup(
+      <KpiCard label="Eventos" value="4" icon={CalendarDays} iconTone="lime" />
+    );
+    expect(html).toContain('data-slot="kpi-icon"');
+    expect(html).toContain("bg-highlight");
+    expect(html).toContain("text-highlight-ink");
   });
 });

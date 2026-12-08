@@ -1,13 +1,9 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 
 import { auth } from "@/lib/auth";
 import { scopeToOwner } from "@/lib/authorization";
 import { contractEditBlock } from "@/lib/contracts/contract-edit";
 import { getDepositThresholds } from "@/lib/deposit-config";
-import { Icon } from "@/components/ui/icon";
-import { PageHeader } from "@/components/page-header";
 
 import { ContractWizard } from "../../nuevo/contract-wizard";
 import { loadWizardCatalog } from "../../nuevo/load-wizard-catalog";
@@ -87,6 +83,7 @@ export default async function EditarContratoPage({ params }: EditarContratoPageP
 
   const edit: WizardEditMode = {
     contractId: contract.id,
+    folio: contract.folio,
     orderLines: contract.contractPackages.map((line) => ({
       packageId: line.packageId,
       quantity: line.quantity,
@@ -114,19 +111,6 @@ export default async function EditarContratoPage({ params }: EditarContratoPageP
 
   return (
     <>
-      <PageHeader
-        title={`Editar ${contract.folio} · ${contract.clientName}`}
-        breadcrumb={
-          <Link
-            href={`/contratos/${contract.id}`}
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <Icon icon={ArrowLeft} className="size-3.5" />
-            {contract.folio}
-          </Link>
-        }
-        subtitle="Los paquetes que ya tiene el contrato conservan su precio pactado; los nuevos toman el precio de la lista del contrato."
-      />
       <ContractWizard
         // Only the contract's own list — immutable, even if since deactivated.
         priceLists={[

@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { ForbiddenError, UnauthorizedError, requireRole } from "@/lib/authorization";
 import { prisma } from "@/lib/prisma";
-import { PageHeader } from "@/components/page-header";
+import { Page } from "@/components/page";
+import { PageHero } from "@/components/page-hero";
 
 import { CreatePriceListDialog } from "./create-price-list-dialog";
 import { PriceListsMasterDetail } from "./price-lists-master-detail";
@@ -104,13 +105,13 @@ export default async function ListasPreciosPage({
     : null;
 
   return (
-    <>
-      <PageHeader
+    <Page>
+      <PageHero
         title="Listas de precios"
-        subtitle="Solo el Super Usuario puede editar esta sección. Debe existir siempre exactamente una lista predeterminada."
+        description="Solo el Super Usuario puede editar esta sección. Debe existir siempre exactamente una lista predeterminada."
         actions={<CreatePriceListDialog />}
       />
-      <div className="mx-auto w-full max-w-[1280px] px-7 py-6">
+      <div className="flex flex-col gap-6">
         <PriceListsMasterDetail
           priceLists={priceListSummaries}
           selected={selectedSummary}
@@ -118,6 +119,6 @@ export default async function ListasPreciosPage({
           catalogTotal={catalogTotal}
         />
       </div>
-    </>
+    </Page>
   );
 }

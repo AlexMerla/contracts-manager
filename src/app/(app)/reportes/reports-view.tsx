@@ -26,7 +26,9 @@ import {
 import { EmptyState } from "@/components/ui/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Money } from "@/components/money";
-import { PageHeader } from "@/components/page-header";
+import { Page } from "@/components/page";
+import { PageHero } from "@/components/page-hero";
+import { formatDateShort } from "@/lib/dates";
 import { EVENT_TYPE_LABEL } from "@/lib/event-type";
 import {
   ALL_OPTION,
@@ -37,27 +39,11 @@ import {
   type ReportRow,
 } from "@/lib/reports/report-row";
 
-// dd/mm/aaaa per design-system §3 — explicitly NOT `dateStyle: "short"`,
-// which renders a 2-digit year in es-MX. UTC because the underlying column
-// is `@db.Date`.
-const periodFormatter = new Intl.DateTimeFormat("es-MX", {
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
 function formatPeriod(desde: string, hasta: string): string {
   if (!desde && !hasta) return "Todas las fechas.";
-  const label = (iso: string) => periodFormatter.format(new Date(`${iso}T00:00:00Z`));
+  const label = (iso: string) => formatDateShort(iso);
   if (desde && hasta) return `Del ${label(desde)} al ${label(hasta)}`;
   return desde ? `Desde el ${label(desde)}` : `Hasta el ${label(hasta)}`;
-}
-
-// Same formatter as the period subtitle — one row's Fecha cell must read
-// identically to how the header describes the range it falls within.
-function formatEventDate(eventDateIso: string): string {
-  return periodFormatter.format(new Date(`${eventDateIso}T00:00:00Z`));
 }
 
 interface ReportsViewProps {
@@ -146,10 +132,10 @@ export function ReportsView({
   }
 
   return (
-    <>
-      <PageHeader
+    <Page>
+      <PageHero
         title="Reportes"
-        subtitle={formatPeriod(desde, hasta)}
+        description={formatPeriod(desde, hasta)}
         actions={
           // A plain <a>, NOT next/link: a download must be a real navigation,
           // not an RSC prefetch. No "Exportar a PDF" button — spec §9 says
@@ -160,7 +146,7 @@ export function ReportsView({
           </Button>
         }
       />
-      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-7 py-6">
+      <div className="flex flex-col gap-6">
         <Card>
           <CardHeader>
             <CardTitle>Filtros</CardTitle>
@@ -362,7 +348,7 @@ export function ReportsView({
                       <TableCell className="text-right">
                         <Money amount={row.collected} />
                       </TableCell>
-                      <TableCell>{formatEventDate(row.eventDateIso)}</TableCell>
+                      <TableCell>{formatDateShort(row.eventDateIso)}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -371,6 +357,6 @@ export function ReportsView({
           </CardContent>
         </Card>
       </div>
-    </>
+    </Page>
   );
 }

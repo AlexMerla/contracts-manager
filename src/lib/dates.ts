@@ -85,3 +85,48 @@ export function monthLabelOfKey(monthKey: string): string {
   const name = monthNameOfKey(monthKey);
   return `${name.charAt(0).toLocaleUpperCase("es-MX")}${name.slice(1)} ${monthKey.slice(0, 4)}`;
 }
+
+const shortDateFormatter = new Intl.DateTimeFormat("es-MX", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** `YYYY-MM-DD` (or a full ISO string) -> `dd/mm/aaaa`. Read in UTC so an
+ *  `@db.Date` value never shifts a day. */
+export function formatDateShort(iso: string): string {
+  return shortDateFormatter.format(new Date(iso.length === 10 ? `${iso}T00:00:00Z` : iso));
+}
+
+const shortDateTimeFormatter = new Intl.DateTimeFormat("es-MX", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+  timeZone: "UTC",
+});
+
+/** `Date` -> `dd/mm/aaaa, HH:mm`, read in UTC. */
+export function formatDateTimeShort(date: Date): string {
+  return shortDateTimeFormatter.format(date);
+}
+
+const instantFormatter = new Intl.DateTimeFormat("es-MX", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+  timeZone: APP_TIME_ZONE,
+});
+
+/** A real instant (e.g. `createdAt`) -> `dd/mm/aaaa, HH:mm` in the app's
+ *  time zone. Unlike `formatDateTimeShort` (UTC, for `@db.Date`-style
+ *  values), this one is for timestamps that carry a real time of day. */
+export function formatInstantShort(date: Date): string {
+  return instantFormatter.format(date);
+}

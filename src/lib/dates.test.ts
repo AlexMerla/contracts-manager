@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   addDaysIso,
+  formatDateShort,
+  formatDateTimeShort,
+  formatInstantShort,
   addMonthsToKey,
   monthKeyOf,
   monthLabelOfKey,
@@ -42,5 +45,26 @@ describe("lib/dates", () => {
   it("formats month names and labels in es-MX", () => {
     expect(monthNameOfKey("2026-08")).toBe("agosto");
     expect(monthLabelOfKey("2026-09")).toBe("Septiembre 2026");
+  });
+});
+
+describe("short date formatting (dd/mm/aaaa)", () => {
+  it("formatDateShort renders a 4-digit year with 2-digit day and month", () => {
+    expect(formatDateShort("2026-12-05")).toBe("05/12/2026");
+  });
+
+  it("formatDateShort does not shift a day for date-only values", () => {
+    expect(formatDateShort("2026-01-01")).toBe("01/01/2026");
+  });
+
+  it("formatDateTimeShort renders date and 24h time in UTC", () => {
+    const text = formatDateTimeShort(new Date("2026-12-13T18:05:00Z"));
+    expect(text).toMatch(/^13\/12\/2026,? 18:05$/);
+  });
+
+  it("formatInstantShort renders an instant in the app time zone, not UTC", () => {
+    // 02:00Z on the 14th is still the evening of the 13th in Mexico City (UTC-6).
+    const text = formatInstantShort(new Date("2026-12-14T02:00:00Z"));
+    expect(text).toMatch(/^13\/12\/2026,? 20:00$/);
   });
 });

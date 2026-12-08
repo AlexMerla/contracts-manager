@@ -21,9 +21,11 @@ import {
   TableHead,
   TableBody,
   TableCell,
+  TableFrame,
 } from "@/components/ui/table";
 
 import { savePackagePrice } from "../actions";
+import { notify } from "@/lib/notify";
 
 interface PriceListRow {
   id: string;
@@ -48,12 +50,10 @@ function PriceRow({
     priceList.price != null ? String(priceList.price) : ""
   );
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   function onSave() {
     setError(null);
-    setSaved(false);
 
     const trimmed = value.trim();
     if (trimmed !== "" && !/^\d+(\.\d{1,2})?$/.test(trimmed)) {
@@ -71,7 +71,7 @@ function PriceRow({
         setError(result.error);
         return;
       }
-      setSaved(true);
+      notify.success("Cambios guardados.");
     });
   }
 
@@ -88,7 +88,6 @@ function PriceRow({
           value={value}
           onChange={(rawValue) => {
             setValue(rawValue);
-            setSaved(false);
           }}
           placeholder="Sin precio en esta lista"
           className="max-w-40"
@@ -97,11 +96,6 @@ function PriceRow({
         {error && (
           <p role="alert" className="mt-1 text-sm font-normal text-destructive">
             {error}
-          </p>
-        )}
-        {saved && !error && (
-          <p className="mt-1 text-sm font-normal text-success-fg">
-            Guardado.
           </p>
         )}
       </TableCell>
@@ -134,7 +128,7 @@ export function PackagePricesEditor({
             title="Ninguna lista de precios registrada todavía."
           />
         ) : (
-          <div className="overflow-x-auto rounded-lg ring-1 ring-foreground/10 shadow-sm">
+          <TableFrame>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -153,7 +147,7 @@ export function PackagePricesEditor({
                 ))}
               </TableBody>
             </Table>
-          </div>
+          </TableFrame>
         )}
       </CardContent>
     </Card>

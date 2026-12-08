@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Gift } from "lucide-react";
 
 import { getPublicPriceList } from "@/lib/contracts/public-price-list";
 import { getDepositThresholds } from "@/lib/deposit-config";
 import { prisma } from "@/lib/prisma";
 import { isPublicPreContractEnabled } from "@/lib/public-precontract";
 import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
+import { Page } from "@/components/page";
+import { PageHero } from "@/components/page-hero";
 
 import { PrecontractWizard } from "./precontract-wizard";
 import { PrecontratoUnavailable } from "./unavailable";
@@ -100,47 +100,25 @@ export default async function PrecontratoPage() {
 
   return (
     <main className="flex flex-1 flex-col">
-      {/* Marketing-style hero, added ABOVE the step flow per the late
-          design amendment — presentational only, does not touch the
-          cart/form step mechanics below. First use anywhere in this
-          codebase of the `brand` surface/button combination
-          (docs/design-system.md §1.1/§2: "wordmark, links, and
-          onboarding/marketing surfaces only"). */}
-      <section className="border-b bg-background">
-        <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-8 px-5 py-12 sm:px-7 lg:flex-row lg:items-center">
-          <div className="flex flex-1 flex-col gap-4">
-            <p className="font-heading text-sm font-medium tracking-wide text-[var(--brand-700)] uppercase">
-              Todo con un Solo Proveedor
-            </p>
-            <h1 className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl">
-              Arme su paquete y reciba su precontrato en minutos
-            </h1>
-            <p className="max-w-prose text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Elija los paquetes y servicios para su evento, complete sus
-              datos y confirme — nosotros nos encargamos del resto.
-            </p>
-            <div>
-              <Button variant="brand" size="lg" render={<a href="#precontrato-wizard" />}>
-                Comenzar
-              </Button>
-            </div>
-          </div>
+      {/* Hero above the step flow — presentational only, does not touch the
+          cart/form step mechanics below. */}
+      <Page className="pb-2 md:pb-4">
+        <PageHero
+          size="lg"
+          eyebrow="Todo con un Solo Proveedor"
+          title="Arme su paquete y reciba su precontrato en minutos"
+          description="Elija los paquetes y servicios para su evento, complete sus datos y confirme: nosotros nos encargamos del resto."
+          actions={
+            <Button size="lg" render={<a href="#precontrato-wizard" />}>
+              Comenzar
+            </Button>
+          }
+        />
+      </Page>
 
-          {/* Hero image placeholder per the design amendment — a tasteful
-              brand-tinted panel, never an illustration or emoji
-              (docs/design-system.md §3), until real photography exists. */}
-          <div
-            aria-hidden="true"
-            className="flex h-40 flex-1 items-center justify-center rounded-xl bg-[var(--brand-50)] sm:h-56 lg:max-w-sm"
-          >
-            <Icon icon={Gift} className="size-16 text-[var(--brand-600)]" />
-          </div>
-        </div>
-      </section>
-
-      {/* Cart/form step mechanics below are UNCHANGED by the hero addition
-          — the anchor only scrolls to this id, nothing here affects wizard
-          state or logic. */}
+      {/* Cart/form step mechanics below are UNCHANGED by the hero — the
+          anchor only scrolls to this id, nothing here affects wizard state
+          or logic. */}
       <div id="precontrato-wizard">
         <PrecontractWizard
           categories={categories}

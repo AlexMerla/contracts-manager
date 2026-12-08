@@ -9,6 +9,7 @@ import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import {
   Field,
   FieldGroup,
@@ -64,6 +65,7 @@ export function LoginForm() {
             id="email"
             type="email"
             autoComplete="email"
+            className="h-11.5"
             aria-invalid={!!errors.email}
             {...register("email")}
           />
@@ -72,10 +74,10 @@ export function LoginForm() {
 
         <Field data-invalid={!!errors.password}>
           <FieldLabel htmlFor="password">Contraseña</FieldLabel>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="current-password"
+            className="h-11.5"
             aria-invalid={!!errors.password}
             {...register("password")}
           />
@@ -83,15 +85,18 @@ export function LoginForm() {
         </Field>
 
         {formError && (
-          <p role="alert" className="text-sm font-normal text-destructive">
+          <p role="alert" className="text-[13px] font-medium text-destructive">
             {formError}
           </p>
         )}
 
-        <Button type="submit" disabled={isSubmitting} className="w-full">
+        <Button type="submit" size="lg" disabled={isSubmitting} className="mt-1.5 h-12 w-full">
           {isSubmitting ? "Iniciando sesión…" : "Iniciar sesión"}
         </Button>
       </FieldGroup>
+      <p className="mt-7 text-[13px] text-muted-foreground">
+        ¿No tiene cuenta? Un administrador debe crearla por usted.
+      </p>
     </form>
   );
 }

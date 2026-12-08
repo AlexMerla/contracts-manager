@@ -1,12 +1,10 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 
 import { auth } from "@/lib/auth";
 import { ForbiddenError, UnauthorizedError, requireRole } from "@/lib/authorization";
 import { prisma } from "@/lib/prisma";
-import { Icon } from "@/components/ui/icon";
-import { PageHeader } from "@/components/page-header";
+import { Page } from "@/components/page";
+import { PageHero } from "@/components/page-hero";
 
 import { PriceListPricesEditor } from "./price-list-prices-editor";
 
@@ -53,20 +51,12 @@ export default async function PriceListPreciosPage({
   });
 
   return (
-    <>
-      <PageHeader
+    <Page>
+      <PageHero
         title={`Precios: ${priceList.name}`}
-        breadcrumb={
-          <Link
-            href="/listas-precios"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <Icon icon={ArrowLeft} className="size-3.5" />
-            Volver a listas de precios
-          </Link>
-        }
+        back={{ href: "/listas-precios", label: "Listas de precios" }}
       />
-      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-7 py-6">
+      <div className="flex flex-col gap-6">
         <PriceListPricesEditor
           priceListId={id}
           packages={packages.map((pkg) => ({
@@ -77,6 +67,6 @@ export default async function PriceListPreciosPage({
           }))}
         />
       </div>
-    </>
+    </Page>
   );
 }

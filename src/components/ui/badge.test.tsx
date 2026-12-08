@@ -10,6 +10,13 @@ import { Badge } from "@/components/ui/badge";
 // assert on data-*/class substrings, NEVER on Base UI's auto-generated `id`
 // (uses useId, shifts run to run — not applicable to Badge, but the rule
 // carries forward to Switch/Progress/Tabs).
+describe("Badge tones", () => {
+  it("lime and lilac render the contract-status tones", () => {
+    expect(renderToStaticMarkup(<Badge variant="lime">Confirmado</Badge>)).toContain("bg-highlight");
+    expect(renderToStaticMarkup(<Badge variant="lilac">Pre-contrato</Badge>)).toContain("bg-secondary");
+  });
+});
+
 describe("Badge dot", () => {
   it("renders a colored dot before the content when dot is set (spec Requirement 1)", () => {
     const html = renderToStaticMarkup(

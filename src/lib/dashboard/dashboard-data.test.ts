@@ -5,6 +5,8 @@ import {
   UPCOMING_WINDOW_DAYS,
   activeContracts,
   buildDashboard,
+  collectionProgress,
+  greetingForHour,
   monthlyRevenue,
   nearEventUnpaid,
   outstandingTotal,
@@ -28,6 +30,7 @@ function contract(overrides: Partial<DashboardContract> = {}): DashboardContract
     clientName: "Mariana Robles",
     eventType: "wedding",
     eventDateIso: "2026-12-12",
+    placeName: null,
     contractStatus: "confirmed",
     paymentStatus: "partial",
     total,
@@ -249,5 +252,69 @@ describe("buildDashboard", () => {
     expect(data.upcoming).toEqual([]);
     expect(data.nearEventUnpaid).toEqual({ count: 0, amount: 0 });
     expect(data.recent.map((row) => row.id)).toEqual(["a", "b"]);
+  });
+});
+
+describe("collectionProgress", () => {
+  it("keeps only confirmed contracts with a balance and an upcoming event", () => {
+    const rows = collectionProgress(
+      [
+        contract({ id: "ok" }),
+        contract({ id: "pre", contractStatus: "pre_contract" }),
+        contract({ id: "cancelled", contractStatus: "cancelled" }),
+        contract({ id: "settled", total: 1000, collected: 1000, balanceDue: 0 }),
+        contract({ id: "past", eventDateIso: "2026-09-03" }),
+      ],
+      TODAY
+    );
+    expect(rows.map((row) => row.id)).toEqual(["ok"]);
+  });
+
+  it("includes an event happening today", () => {
+    const rows = collectionProgress([contract({ id: "today", eventDateIso: TODAY })], TODAY);
+    expect(rows).toHaveLength(1);
+  });
+
+  it("sorts soonest first and caps at the limit (default 4)", () => {
+    const rows = collectionProgress(
+      [
+        contract({ id: "e", folio: "5", eventDateIso: "2026-10-05" }),
+        contract({ id: "b", folio: "2", eventDateIso: "2026-09-12" }),
+        contract({ id: "d", folio: "4", eventDateIso: "2026-10-01" }),
+        contract({ id: "a", folio: "1", eventDateIso: "2026-09-10" }),
+        contract({ id: "c", folio: "3", eventDateIso: "2026-09-20" }),
+      ],
+      TODAY
+    );
+    expect(rows.map((row) => row.id)).toEqual(["a", "b", "c", "d"]);
+    expect(collectionProgress([contract()], TODAY, 0)).toEqual([]);
+  });
+
+  it("computes a rounded, clamped percent from the snapshot total", () => {
+    const [row] = collectionProgress(
+      [contract({ total: 3000, collected: 1000, balanceDue: 2000 })],
+      TODAY
+    );
+    expect(row.percent).toBe(33);
+    const [zero] = collectionProgress(
+      [contract({ total: 0, collected: 0, balanceDue: 1 })],
+      TODAY
+    );
+    expect(zero.percent).toBe(0);
+  });
+
+  it("is exposed through buildDashboard", () => {
+    expect(buildDashboard([contract()], TODAY, false).collection).toHaveLength(1);
+  });
+});
+
+describe("greetingForHour", () => {
+  it("switches at 12h and 19h", () => {
+    expect(greetingForHour(0)).toBe("Buenos días");
+    expect(greetingForHour(11)).toBe("Buenos días");
+    expect(greetingForHour(12)).toBe("Buenas tardes");
+    expect(greetingForHour(18)).toBe("Buenas tardes");
+    expect(greetingForHour(19)).toBe("Buenas noches");
+    expect(greetingForHour(23)).toBe("Buenas noches");
   });
 });

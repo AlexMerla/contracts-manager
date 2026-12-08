@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { Link2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { notify } from "@/lib/notify";
 
 // Sprint 7 task 5 — the manual fallback for WhatsApp delivery (no valid
 // mobile, HighLevel down, or the client simply asks again on another
@@ -15,18 +15,15 @@ import { Icon } from "@/components/ui/icon";
 interface CopyViewerLinkProps {
   /** Absolute public URL, or `null` when APP_BASE_URL is unconfigured. */
   url: string | null;
+  /** Button only (page hero). The full variant also prints the URL, which is
+   *  the manual path when the clipboard is unavailable. */
+  compact?: boolean;
 }
 
-export function CopyViewerLink({ url }: CopyViewerLinkProps) {
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 2000);
-    return () => clearTimeout(timer);
-  }, [copied]);
-
+export function CopyViewerLink({ url, compact = false }: CopyViewerLinkProps) {
   if (!url) {
+    // The full variant owns the explanation; the hero stays quiet.
+    if (compact) return null;
     // Content rule, docs/design-system.md §3: cause, then the action.
     return (
       <p className="text-sm text-muted-foreground">
@@ -39,13 +36,22 @@ export function CopyViewerLink({ url }: CopyViewerLinkProps) {
   async function onCopy() {
     try {
       await navigator.clipboard.writeText(url!);
-      setCopied(true);
+      notify.success("Enlace copiado.");
     } catch {
       // `navigator.clipboard` needs a secure context and permission. The URL
-      // is rendered in full and selectable next to this button precisely so
-      // the operator always has a manual path.
-      setCopied(false);
+      // is rendered in full and selectable in "Documento y respaldos"
+      // precisely so the operator always has a manual path.
+      notify.error("No se pudo copiar el enlace. Selecciónelo y cópielo manualmente.");
     }
+  }
+
+  if (compact) {
+    return (
+      <Button type="button" variant="outline" size="lg" onClick={onCopy}>
+        <Icon icon={Link2} aria-hidden="true" />
+        Copiar enlace
+      </Button>
+    );
   }
 
   return (
@@ -54,8 +60,7 @@ export function CopyViewerLink({ url }: CopyViewerLinkProps) {
         {url}
       </span>
       <Button type="button" variant="outline" size="sm" onClick={onCopy}>
-        <Icon icon={copied ? Check : Copy} aria-hidden="true" />
-        {copied ? "Enlace copiado" : "Copiar enlace"}
+        Copiar enlace
       </Button>
     </div>
   );

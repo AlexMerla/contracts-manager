@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { notify } from "@/lib/notify";
+
 import {
   retryCalendarEvent,
   retryDriveUpload,
@@ -30,7 +32,7 @@ export const DELIVERY_STEPS: Record<
      *  trigger already says "reenviar" — so these read as destinations. */
     menuLabel: string;
     pendingLabel: string;
-    /** Feedback once the action resolves without error. */
+    /** Toast copy once the action resolves without error. */
     successLabel: string;
   }
 > = {
@@ -39,21 +41,21 @@ export const DELIVERY_STEPS: Record<
     label: "Reintentar",
     menuLabel: "Reintentar subida a Drive",
     pendingLabel: "Subiendo…",
-    successLabel: "Enviado.",
+    successLabel: "Contrato respaldado en Drive.",
   },
   calendar: {
     action: retryCalendarEvent,
     label: "Reintentar",
     menuLabel: "Reintentar evento de Calendar",
     pendingLabel: "Creando evento…",
-    successLabel: "Enviado.",
+    successLabel: "Evento creado en Google Calendar.",
   },
   email: {
     action: retryEmail,
     label: "Reenviar correo",
     menuLabel: "Reenviar por correo",
     pendingLabel: "Enviando…",
-    successLabel: "Enviado.",
+    successLabel: "Correo enviado al cliente.",
   },
   whatsapp: {
     action: retryWhatsApp,
@@ -67,42 +69,33 @@ export const DELIVERY_STEPS: Record<
 
 export interface DeliveryRetryState {
   isRetrying: boolean;
-  error: string | null;
-  /** Only meaningful for a step whose control does NOT unmount on success —
-   *  see the comment in `run`. */
-  justSucceeded: boolean;
   run: () => Promise<void>;
 }
 
 /**
- * Shared run/error/success state for one delivery step's manual retry.
- * Extracted from `RetryStepButton` by the contract-detail redesign so the
- * consolidated "Reenviar" menu reuses the exact same semantics instead of
- * reimplementing them (and drifting).
+ * Run state for one delivery step's manual retry. Extracted from
+ * `RetryStepButton` so the consolidated "Reenviar" menu reuses the exact same
+ * semantics instead of reimplementing them (and drifting).
  *
- * For the standalone retry buttons, success is self-evident: `revalidatePath`
- * inside the action flips the status column and the page's conditional
- * unmounts the control. The "Reenviar" menu never unmounts, so
- * `justSucceeded` is the feedback it gives.
+ * This hook is the single owner of the feedback: success and failure both go
+ * through `notify` (a transient result, so a toast, never inline text). The
+ * toast outlives the control, which matters because a successful retry
+ * revalidates the page and unmounts the standalone button.
  */
 export function useDeliveryRetry(contractId: string, step: DeliveryStep): DeliveryRetryState {
   const [isRetrying, setIsRetrying] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [justSucceeded, setJustSucceeded] = useState(false);
-  const { action } = DELIVERY_STEPS[step];
+  const { action, successLabel } = DELIVERY_STEPS[step];
 
   async function run() {
     setIsRetrying(true);
-    setError(null);
-    setJustSucceeded(false);
     const result = await action(contractId);
     setIsRetrying(false);
     if ("error" in result) {
-      setError(result.error);
-    } else {
-      setJustSucceeded(true);
+      notify.error(result.error);
+      return;
     }
+    notify.success(successLabel);
   }
 
-  return { isRetrying, error, justSucceeded, run };
+  return { isRetrying, run };
 }

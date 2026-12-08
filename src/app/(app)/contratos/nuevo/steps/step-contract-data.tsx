@@ -5,15 +5,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { ChoicePills } from "@/components/ui/choice-pills";
 import { Input } from "@/components/ui/input";
 import { Field, FieldGroup, FieldLabel, FieldError, FieldSet, FieldLegend } from "@/components/ui/field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 import { contractDataSchema, type ContractDataFormValues } from "../schema";
 import { WizardStepFooter } from "./wizard-step-footer";
@@ -24,6 +18,10 @@ interface StepContractDataProps {
   onBack: () => void;
   onNext: (values: ContractDataFormValues) => void;
 }
+
+const EVENT_TYPE_OPTIONS = (
+  ["quinceanera", "wedding", "birthday", "graduation", "posada", "other"] as const
+).map((value) => ({ value, label: EVENT_TYPE_LABEL[value] }));
 
 // `eventType: ""` is a sentinel for "nothing chosen yet" — it doesn't match
 // any real enum key, so the Select just shows its placeholder (same pattern
@@ -63,7 +61,7 @@ export function StepContractData({ initialValues, onBack, onNext }: StepContract
       <Card>
         <CardContent>
           <FieldSet>
-            <FieldLegend>Datos del cliente</FieldLegend>
+            <FieldLegend className="data-[variant=legend]:text-xs font-bold tracking-[0.06em] text-primary-ink uppercase">Datos del cliente</FieldLegend>
             <FieldGroup>
               <Field data-invalid={!!errors.clientName}>
                 <FieldLabel htmlFor="clientName">Nombre del cliente</FieldLabel>
@@ -103,32 +101,23 @@ export function StepContractData({ initialValues, onBack, onNext }: StepContract
       <Card>
         <CardContent>
           <FieldSet>
-            <FieldLegend>Datos del evento</FieldLegend>
+            <FieldLegend className="data-[variant=legend]:text-xs font-bold tracking-[0.06em] text-primary-ink uppercase">Datos del evento</FieldLegend>
             <FieldGroup>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field data-invalid={!!errors.eventType}>
-                  <FieldLabel htmlFor="eventType">Tipo de evento</FieldLabel>
+                <Field data-invalid={!!errors.eventType} className="sm:col-span-2">
+                  <FieldLabel id="eventType-label">Tipo de evento</FieldLabel>
                   <Controller
                     control={control}
                     name="eventType"
                     render={({ field }) => (
-                      <Select
-                        items={EVENT_TYPE_LABEL}
+                      <ChoicePills
+                        name="eventType"
+                        aria-labelledby="eventType-label"
+                        invalid={!!errors.eventType}
                         value={field.value}
                         onValueChange={field.onChange}
-                      >
-                        <SelectTrigger id="eventType" className="w-full">
-                          <SelectValue placeholder="Seleccione el tipo de evento" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="quinceanera">{EVENT_TYPE_LABEL.quinceanera}</SelectItem>
-                          <SelectItem value="wedding">{EVENT_TYPE_LABEL.wedding}</SelectItem>
-                          <SelectItem value="birthday">{EVENT_TYPE_LABEL.birthday}</SelectItem>
-                          <SelectItem value="graduation">{EVENT_TYPE_LABEL.graduation}</SelectItem>
-                          <SelectItem value="posada">{EVENT_TYPE_LABEL.posada}</SelectItem>
-                          <SelectItem value="other">{EVENT_TYPE_LABEL.other}</SelectItem>
-                        </SelectContent>
-                      </Select>
+                        options={EVENT_TYPE_OPTIONS}
+                      />
                     )}
                   />
                   <FieldError errors={[errors.eventType]} />
@@ -182,10 +171,10 @@ export function StepContractData({ initialValues, onBack, onNext }: StepContract
       </Card>
 
       <WizardStepFooter>
-        <Button type="button" variant="ghost" onClick={onBack}>
+        <Button type="button" variant="outline" size="lg" onClick={onBack}>
           Atrás
         </Button>
-        <Button type="submit">Continuar</Button>
+        <Button type="submit" size="lg">Continuar</Button>
       </WizardStepFooter>
     </form>
   );

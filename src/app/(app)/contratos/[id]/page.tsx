@@ -1,17 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import {
-  ArrowLeft,
-  CalendarDays,
-  CheckCircle2,
-  CircleAlert,
-  FileImage,
-  HardDrive,
-  Link2,
-  MessageCircle,
-  Pencil,
-} from "lucide-react";
+import { CircleAlert, Pencil } from "lucide-react";
 
 import { auth } from "@/lib/auth";
 import { scopeToOwner } from "@/lib/authorization";
@@ -22,11 +12,12 @@ import {
   contractEditBlock,
   type ContractEditBlock,
 } from "@/lib/contracts/contract-edit";
+import { formatDateShort, toIsoDate } from "@/lib/dates";
 import { EVENT_TYPE_LABEL } from "@/lib/event-type";
 import { driveFileViewUrl } from "@/lib/google/drive";
+import { PAYMENT_METHOD_LABEL } from "@/lib/payments/labels";
 import { normalizeMexicanMobile } from "@/lib/phone";
 import { Alert } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Progress } from "@/components/ui/progress";
@@ -45,10 +36,14 @@ import {
   TableHead,
   TableBody,
   TableCell,
+  TableFrame,
 } from "@/components/ui/table";
 import { Money } from "@/components/money";
 import { StatusPill } from "@/components/status-pill";
-import { PageHeader } from "@/components/page-header";
+import { DeliveryRow } from "@/components/delivery-row";
+import { Page } from "@/components/page";
+import { PageHero } from "@/components/page-hero";
+import { ShowcaseCard } from "@/components/showcase-card";
 
 import { CancelContractDialog } from "./cancel-contract-dialog";
 import { CopyViewerLink } from "./copy-viewer-link";
@@ -59,22 +54,27 @@ import { ResendMenu } from "./resend-menu";
 import { RetryImageButton } from "./retry-image-button";
 import { RetryStepButton } from "./retry-step-button";
 
-// `eventDate` is `@db.Date`, materialised as UTC midnight — timeZone: "UTC"
-// avoids the local-timezone shift that would otherwise print the day
-// before the real one on a negative-UTC-offset host (same hazard timeFormatter
-// below already guards against for `eventTime`).
-const dateFormatter = new Intl.DateTimeFormat("es-MX", { dateStyle: "long", timeZone: "UTC" });
+// `eventTime` is a `@db.Time`; UTC avoids the local-timezone shift that would
+// otherwise print the wrong hour (same hazard as `eventDate`, which goes
+// through `formatDateShort`'s UTC reading).
 const timeFormatter = new Intl.DateTimeFormat("es-MX", {
   hour: "2-digit",
   minute: "2-digit",
   timeZone: "UTC",
 });
 
+const weekdayFormatter = new Intl.DateTimeFormat("es-MX", { weekday: "long", timeZone: "UTC" });
+
+function weekdayLabel(date: Date): string {
+  const name = weekdayFormatter.format(date);
+  return `${name.charAt(0).toLocaleUpperCase("es-MX")}${name.slice(1)}`;
+}
+
 interface ContratoDetailPageProps {
   params: Promise<{ id: string }>;
-  /** edit-precontract: `editado=1` after a saved edit; `edicion=<block>` when
-   * the edit route refused a non-editable contract. */
-  searchParams: Promise<{ editado?: string; edicion?: string }>;
+  /** edit-precontract: `edicion=<block>` when the edit route refused a
+   * non-editable contract. (The saved-edit reminder is a toast now.) */
+  searchParams: Promise<{ edicion?: string }>;
 }
 
 function isEditBlock(value: string | undefined): value is ContractEditBlock {
@@ -95,7 +95,7 @@ export default async function ContratoDetailPage({
   }
 
   const { id } = await params;
-  const { editado, edicion } = await searchParams;
+  const { edicion } = await searchParams;
 
   const db = scopeToOwner(session);
   const contract = await db.contract.findUnique({
@@ -118,7 +118,8 @@ export default async function ContratoDetailPage({
   }
 
   const total = Number(contract.total);
-  const eventDateLabel = dateFormatter.format(contract.eventDate);
+  const eventDateLabel = formatDateShort(toIsoDate(contract.eventDate));
+  const eventTimeLabel = contract.eventTime ? timeFormatter.format(contract.eventTime) : null;
 
   // Drives three things on this page: the Cancelación card's mode, and the
   // removal of BOTH "Registrar pago" triggers — `registerPayment` now rejects
@@ -147,47 +148,40 @@ export default async function ContratoDetailPage({
   const balanceDue = Math.max(0, total - totalPaid);
   const paidForDisplay = Math.min(totalPaid, total > 0 ? total : totalPaid);
 
+  const viewerUrl = tryContractViewerUrl(contract.viewerToken);
+  const paidPercent = total > 0 ? Math.round(Math.min(100, (totalPaid / total) * 100)) : 0;
+
   return (
-    <>
-      <PageHeader
-        title={`${contract.folio} · ${contract.clientName}`}
-        breadcrumb={
-          <Link
-            href="/contratos"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <Icon icon={ArrowLeft} className="size-3.5" />
-            Contratos
-          </Link>
+    <Page>
+      <PageHero
+        back={{ href: "/contratos", label: "Contratos" }}
+        eyebrow={
+          <>
+            Contrato <span className="font-mono tracking-normal tabular-nums">{contract.folio}</span>{" "}
+            · {EVENT_TYPE_LABEL[contract.eventType]}
+          </>
         }
-        subtitle={
-          <span className="flex flex-wrap items-center gap-2">
+        title={contract.clientName}
+        meta={
+          <>
             <StatusPill kind="contrato" value={contract.contractStatus} />
             <StatusPill kind="pago" value={contract.paymentStatus} />
-            <Badge variant="secondary">{EVENT_TYPE_LABEL[contract.eventType]}</Badge>
-            <span className="text-sm text-muted-foreground">
-              Evento el {eventDateLabel} · creado por {contract.createdBy.name}
+            <span className="text-[17px] font-light text-foreground-soft">
+              {weekdayLabel(contract.eventDate)} {eventDateLabel}
+              {eventTimeLabel ? ` · ${eventTimeLabel}` : ""}
+              {contract.placeName ? ` · ${contract.placeName}` : ""} · creado por{" "}
+              {contract.createdBy.name}
             </span>
-          </span>
+          </>
         }
         actions={
           <>
-            {/* Spec §5 editing rule — hidden once settled or closed. */}
-            {isEditable && (
-              <Button
-                variant="outline"
-                render={<Link href={`/contratos/${contract.id}/editar`} />}
-              >
-                <Icon icon={Pencil} />
-                Editar
-              </Button>
-            )}
+            <CopyViewerLink url={viewerUrl} compact />
             {/* Client-facing redelivery only. Drive/Calendar/image retries
                 are NOT folded in here — they repair internal artefacts and
-                sit on their own row in "Documento y respaldos". */}
-            {/* Hidden once cancelled: both channels refuse a cancelled
-                contract server-side (spec §7 — no client-facing image), so
-                the menu could only offer sends that fail. */}
+                sit on their own row in "Documento y respaldos". Hidden once
+                cancelled: both channels refuse a cancelled contract
+                server-side (spec §7 — no client-facing image). */}
             {!isCancelled && (
               <ResendMenu
                 contractId={contract.id}
@@ -195,32 +189,29 @@ export default async function ContratoDetailPage({
                 hasMobile={hasWhatsAppMobile}
               />
             )}
-            {!isCancelled && (
-              <RegisterPaymentDialog
-                contractId={contract.id}
-                balanceDue={balanceDue}
-                variant="header"
-              />
+            {/* Spec §5 editing rule — hidden once settled or closed. */}
+            {isEditable && (
+              <Button
+                variant="outline"
+                size="lg"
+                render={<Link href={`/contratos/${contract.id}/editar`} />}
+              >
+                <Icon icon={Pencil} />
+                Editar
+              </Button>
             )}
           </>
         }
       />
 
-      <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 gap-6 px-7 py-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+      {isEditBlock(edicion) && (
+        <Alert tone="warning" icon={CircleAlert} title={CONTRACT_EDIT_BLOCK_MESSAGE[edicion]} />
+      )}
+
+      <div className="grid w-full grid-cols-1 gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
         <div className="flex min-w-0 flex-col gap-4">
-          {editado === "1" && (
-            <Alert
-              tone="success"
-              icon={CheckCircle2}
-              title="Cambios guardados."
-              description="Recuerda reenviar el contrato al cliente si ya lo recibió."
-            />
-          )}
-          {isEditBlock(edicion) && (
-            <Alert tone="warning" icon={CircleAlert} title={CONTRACT_EDIT_BLOCK_MESSAGE[edicion]} />
-          )}
           <Tabs defaultValue="resumen">
-            <TabsList>
+            <TabsList variant="pill">
               <TabsTab value="resumen">Resumen</TabsTab>
               <TabsTab value="pagos" count={contract.payments.length}>
                 Pagos
@@ -230,7 +221,7 @@ export default async function ContratoDetailPage({
               </TabsTab>
             </TabsList>
 
-            <TabsPanel value="resumen" className="flex flex-col gap-6">
+            <TabsPanel value="resumen" className="flex flex-col gap-5">
               <Card>
                 <CardHeader>
                   <CardTitle>Datos del contrato</CardTitle>
@@ -242,7 +233,7 @@ export default async function ContratoDetailPage({
                   <DetailField label="Fecha del evento" value={eventDateLabel} />
                   <DetailField
                     label="Hora del evento"
-                    value={contract.eventTime ? timeFormatter.format(contract.eventTime) : null}
+                    value={eventTimeLabel}
                   />
                   <DetailField label="Lugar" value={contract.placeName} />
                   <DetailField label="Dirección del lugar" value={contract.placeAddress} />
@@ -264,7 +255,7 @@ export default async function ContratoDetailPage({
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-4">
-                  <div className="overflow-x-auto rounded-lg ring-1 ring-foreground/10 shadow-sm">
+                  <TableFrame>
                     <Table>
                       <TableHeader>
                         <TableRow>
@@ -289,7 +280,7 @@ export default async function ContratoDetailPage({
                         ))}
                       </TableBody>
                     </Table>
-                  </div>
+                  </TableFrame>
 
                   {contract.contractServiceSelections.length > 0 && (
                     <div className="flex flex-col gap-2">
@@ -358,83 +349,96 @@ export default async function ContratoDetailPage({
           </Tabs>
         </div>
 
-        <aside className="flex flex-col gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Estado de cuenta</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4">
-              {/* `paymentStatus` already encodes whether cumulative payments
-                  crossed `deposit` (pending = not yet; any other value =
-                  covered, per resolvePaymentStatus) — no new calculation,
-                  just surfacing that existing state next to the fixed amount
-                  (contracts.deposit, frozen like subtotal/total) it refers
-                  to. */}
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Anticipo acordado</span>
-                <div className="flex items-center gap-2">
-                  <Money amount={Number(contract.deposit)} />
-                  {contract.paymentStatus !== "pending" && (
-                    <Badge variant="success" dot>
-                      Cubierto
-                    </Badge>
-                  )}
-                </div>
+        <aside className="flex flex-col gap-5">
+          {balanceDue > 0 && (
+            <Alert
+              tone="warning"
+              icon={CircleAlert}
+              title="Saldo pendiente antes del evento"
+              description={
+                <>
+                  Faltan <Money amount={balanceDue} /> y el evento es el {eventDateLabel}. Cobre el
+                  saldo antes de esa fecha.
+                </>
+              }
+            />
+          )}
+
+          {/* The page's ONE ShowcaseCard. Sprint 8 task 2 / spec "Live Balance
+              Derivation": everything here derives from SUM(payments), never
+              from the frozen `contracts.balance` snapshot. */}
+          <ShowcaseCard eyebrow="Estado de cuenta">
+            <div className="flex flex-col gap-0.5">
+              <span className="text-sm text-surface-inverse-muted">Saldo pendiente</span>
+              <Money
+                amount={balanceDue}
+                className="font-heading text-[38px] leading-tight font-bold tracking-[-0.03em]"
+              />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <Progress
+                surface="dark"
+                tone="auto"
+                value={Math.max(0, paidForDisplay)}
+                max={total > 0 ? total : 1}
+                aria-label="Cobrado del contrato"
+                className="[&_[data-slot=progress-track]]:h-2.5"
+              />
+              <div className="flex justify-between gap-3 text-[13px] text-surface-inverse-muted tabular-nums">
+                {total > 0 ? (
+                  <>
+                    <span>
+                      Pagado <Money amount={totalPaid} /> · {paidPercent}%
+                    </span>
+                    <span>
+                      Total <Money amount={total} />
+                    </span>
+                  </>
+                ) : (
+                  <span>El total del contrato es cero, no hay nada que cobrar.</span>
+                )}
               </div>
+            </div>
 
-              <div className="flex flex-col gap-1">
-                <SectionLabel>Saldo por cobrar</SectionLabel>
-                <Money
-                  amount={balanceDue}
-                  tone={balanceDue > 0 ? "negative" : "muted"}
-                  className="font-heading text-2xl font-semibold"
-                />
-              </div>
+            {/* `paymentStatus` already encodes whether cumulative payments
+                crossed `deposit` (pending = not yet; any other value =
+                covered, per resolvePaymentStatus). */}
+            <div className="flex items-center justify-between gap-2 text-[13px]">
+              <span className="text-surface-inverse-muted">Anticipo acordado</span>
+              <span className="flex items-center gap-2 tabular-nums">
+                <Money amount={Number(contract.deposit)} className="font-semibold" />
+                {contract.paymentStatus !== "pending" && (
+                  <span className="rounded-full bg-highlight px-2.5 py-0.5 text-xs font-semibold text-highlight-foreground">
+                    Cubierto
+                  </span>
+                )}
+              </span>
+            </div>
 
-              {/* Sprint 8 task 2 / spec "Live Balance Derivation": real money
-                  collected, derived live from SUM(payments) — never the
-                  frozen `contracts.balance` snapshot. Same zero-total clamp
-                  as the creation wizard's step 5 (step-confirm.tsx). */}
-              <div className="flex flex-col gap-2">
-                <Progress tone="auto" value={Math.max(0, paidForDisplay)} max={total > 0 ? total : 1} />
-                <div className="flex items-baseline justify-between gap-2 text-sm">
-                  <span className="text-muted-foreground">Cobrado</span>
-                  <Money amount={totalPaid} />
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  {total > 0 ? (
-                    <>
-                      Cobrado <Money amount={totalPaid} /> de <Money amount={total} />.
-                    </>
-                  ) : (
-                    "El total del contrato es cero, no hay nada que cobrar."
-                  )}
-                </p>
-              </div>
+            {contract.payments.length > 0 && (
+              <ul className="flex flex-col gap-2.5 border-t border-surface-inverse-track pt-3.5">
+                {contract.payments.map((payment) => (
+                  <li key={payment.id} className="flex items-center justify-between gap-3 text-[13px]">
+                    <span className="flex flex-col">
+                      <span className="font-mono text-xs text-surface-inverse-eyebrow">
+                        {payment.folio}
+                      </span>
+                      <span className="text-surface-inverse-muted">
+                        {formatDateShort(toIsoDate(payment.paymentDate))} ·{" "}
+                        {PAYMENT_METHOD_LABEL[payment.method]}
+                      </span>
+                    </span>
+                    <Money amount={Number(payment.amount)} className="font-semibold tabular-nums" />
+                  </li>
+                ))}
+              </ul>
+            )}
 
-              {balanceDue > 0 && (
-                <Alert
-                  tone="warning"
-                  icon={CircleAlert}
-                  title="Saldo pendiente antes del evento"
-                  description={
-                    <>
-                      Faltan <Money amount={balanceDue} /> y el evento es el {eventDateLabel}. Cobre
-                      el saldo antes de esa fecha.
-                    </>
-                  }
-                />
-              )}
-
-              {!isCancelled && (
-                <RegisterPaymentDialog
-                  contractId={contract.id}
-                  balanceDue={balanceDue}
-                  variant="sidebar"
-                />
-              )}
-            </CardContent>
-          </Card>
+            {!isCancelled && (
+              <RegisterPaymentDialog contractId={contract.id} balanceDue={balanceDue} />
+            )}
+          </ShowcaseCard>
 
           <Card>
             <CardHeader>
@@ -443,22 +447,27 @@ export default async function ContratoDetailPage({
                 Cada paso que no se haya completado se reintenta desde su propia fila.
               </CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-col gap-3">
+            <CardContent className="flex flex-col">
               {/* Spec §4.2: a visual indicator plus a manual retry action for
                   an incomplete delivery step. Sprint-06 task 8's independence
                   rule still holds — each row reads its own status column, so a
                   contract with `driveUploaded = true` and `calendarCreated =
                   false` shows only the Calendar retry. */}
-              <BackupRow
-                icon={FileImage}
+              <DeliveryRow
                 label="Contrato generado (imagen)"
+                state={contract.imageGenerated ? (clientImage ? "ok" : "idle") : "error"}
+                note={
+                  !contract.imageGenerated
+                    ? "Pendiente"
+                    : clientImage
+                      ? "Generado"
+                      : "No disponible"
+                }
                 action={
                   !contract.imageGenerated ? (
-                    <PendingAction>
-                      <RetryImageButton contractId={contract.id} label="Reintentar" />
-                    </PendingAction>
+                    <RetryImageButton contractId={contract.id} label="Reintentar" />
                   ) : clientImage ? (
-                    <ExternalAction
+                    <LinkAction
                       href={contractViewerImagePath(
                         contract.viewerToken,
                         clientImage.variant,
@@ -466,106 +475,77 @@ export default async function ContratoDetailPage({
                       )}
                       label="Ver"
                     />
-                  ) : (
-                    // Cancelled: the public image route 404s, so there is
-                    // nothing to open — the Drive row still links both files.
-                    <span className="text-sm text-muted-foreground">No disponible</span>
-                  )
+                  ) : null
                 }
               />
 
-              <BackupRow
-                icon={HardDrive}
+              <DeliveryRow
                 label="Respaldo en Google Drive"
+                state={contract.driveUploaded ? "ok" : "error"}
+                note={contract.driveUploaded ? "Subido" : "Pendiente"}
                 action={
                   !contract.driveUploaded ? (
-                    <PendingAction>
-                      <RetryStepButton contractId={contract.id} step="drive" />
-                    </PendingAction>
+                    <RetryStepButton contractId={contract.id} step="drive" />
                   ) : contract.driveFileId ? (
-                    <div className="flex items-center gap-2">
-                      <ExternalAction href={driveFileViewUrl(contract.driveFileId)} label="Abrir" />
+                    <span className="flex items-center gap-3">
+                      <LinkAction href={driveFileViewUrl(contract.driveFileId)} label="Abrir" />
                       {/* A contract created before the pre-contract pair
                           existed has no second file; its row simply omits
                           this link rather than offering a dead one. */}
                       {contract.preContractDriveFileId && (
-                        <ExternalAction
+                        <LinkAction
                           href={driveFileViewUrl(contract.preContractDriveFileId)}
-                          label="Precontrato"
+                          label="Pre-contrato"
                         />
                       )}
-                    </div>
-                  ) : (
-                    <span className="text-sm text-muted-foreground">Subido</span>
-                  )
+                    </span>
+                  ) : null
                 }
               />
 
-              <BackupRow
-                icon={CalendarDays}
+              <DeliveryRow
                 label="Evento en Google Calendar"
+                state={contract.calendarCreated ? "ok" : "error"}
+                note={contract.calendarCreated ? "Creado" : "Pendiente"}
                 action={
                   !contract.calendarCreated ? (
-                    <PendingAction>
-                      <RetryStepButton contractId={contract.id} step="calendar" />
-                    </PendingAction>
+                    <RetryStepButton contractId={contract.id} step="calendar" />
                   ) : contract.calendarEventUrl ? (
-                    <ExternalAction href={contract.calendarEventUrl} label="Abrir" />
-                  ) : (
-                    // Created before `calendar_event_url` existed. The next
-                    // sync of this contract's event records the link; until
-                    // then there is nothing to open.
-                    <span className="text-sm text-muted-foreground">Creado</span>
-                  )
+                    <LinkAction href={contract.calendarEventUrl} label="Abrir" />
+                  ) : null
                 }
               />
 
               {/* highlevel-whatsapp: `whatsappSent` with its own retry, like
                   the rows above. "Enviado" means handed to the HighLevel
                   workflow; ru42 confirms the actual delivery. The retry is
-                  hidden once sent ("Reenviar por WhatsApp" in the header
-                  stays) and for a cancelled contract or a client with no
-                  valid mobile (both refused server-side too). */}
-              <div className="flex flex-col gap-1">
-                <BackupRow
-                  icon={MessageCircle}
-                  label="WhatsApp al cliente"
-                  action={
-                    !hasWhatsAppMobile ? (
-                      <span className="text-sm text-muted-foreground">Sin celular válido</span>
-                    ) : contract.whatsappSent ? (
-                      <Badge variant="success" dot>
-                        WhatsApp enviado
-                      </Badge>
-                    ) : (
-                      <div className="flex items-center gap-2">
-                        <Badge variant="warning" dot>
-                          WhatsApp pendiente
-                        </Badge>
-                        {!isCancelled && <RetryStepButton contractId={contract.id} step="whatsapp" />}
-                      </div>
-                    )
-                  }
-                />
-                {contract.whatsappSent && (
-                  <p className="text-xs text-muted-foreground">
-                    Se entregó a HighLevel para su envío; la entrega final se confirma en ru42.
-                  </p>
-                )}
-              </div>
+                  hidden for a cancelled contract or a client with no valid
+                  mobile (both refused server-side too). */}
+              <DeliveryRow
+                label="WhatsApp al cliente"
+                state={!hasWhatsAppMobile ? "idle" : contract.whatsappSent ? "ok" : "error"}
+                note={
+                  !hasWhatsAppMobile
+                    ? "Sin celular válido"
+                    : contract.whatsappSent
+                      ? "WhatsApp enviado. Se entregó a HighLevel; la entrega final se confirma en ru42."
+                      : "WhatsApp pendiente"
+                }
+                action={
+                  hasWhatsAppMobile && !contract.whatsappSent && !isCancelled ? (
+                    <RetryStepButton contractId={contract.id} step="whatsapp" />
+                  ) : null
+                }
+              />
 
               {/* Sprint 7 task 5 — unconditional, on every contract: the
                   manual fallback when WhatsApp cannot be sent (no valid
                   mobile, HighLevel down, client asks again). It must stay
-                  visible and copyable, which is why it is a full-width block
-                  here and not hidden behind the header menu (the menu only
-                  re-triggers delivery; it never shows the URL). */}
-              <div className="flex flex-col gap-2 border-t pt-3">
-                <div className="flex items-center gap-2">
-                  <Icon icon={Link2} className="size-4 text-muted-foreground" />
-                  <span className="text-sm">Enlace para el cliente</span>
-                </div>
-                <CopyViewerLink url={tryContractViewerUrl(contract.viewerToken)} />
+                  visible and copyable, which is why the URL is printed in full
+                  here and not only behind the hero's copy button. */}
+              <div className="flex flex-col gap-2 border-t border-border-subtle pt-3">
+                <span className="text-sm font-semibold">Enlace para el cliente</span>
+                <CopyViewerLink url={viewerUrl} />
               </div>
             </CardContent>
           </Card>
@@ -623,76 +603,37 @@ export default async function ContratoDetailPage({
           </Card>
         </aside>
       </div>
-    </>
+    </Page>
   );
 }
 
 function SectionLabel({ children }: { children: ReactNode }) {
-  return (
-    <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-      {children}
-    </span>
-  );
+  return <span className="text-xs font-semibold text-muted-foreground">{children}</span>;
 }
 
 function DetailField({ label, value }: { label: string; value: string | null }) {
   return (
-    <div className="flex flex-col gap-0.5">
+    <div className="flex min-w-0 flex-col gap-0.5">
       <SectionLabel>{label}</SectionLabel>
-      <span className="text-sm">{value ?? "—"}</span>
+      <span className="text-[15px] font-medium">{value ?? "—"}</span>
     </div>
   );
 }
 
-/** A quiet "Pendiente" dot ahead of the retry control — same vocabulary as
- * the contracts list's `DeliveryStatus` badge (`Badge variant="warning" dot`),
- * so a reader who already knows that color/word from the list recognizes it
- * here too. Without this, a pending row and a completed row read as two
- * equally-plain buttons side by side, and nothing marks which one is the
- * exception. */
-function PendingAction({ children }: { children: ReactNode }) {
+/** Text link for a DeliveryRow whose step is done (opens a Google-hosted or
+ * app-hosted artefact in a new tab). `noreferrer` alongside `noopener` so the
+ * Drive/Calendar URL never leaks this app's internal contract URL as a
+ * referrer. */
+function LinkAction({ href, label }: { href: string; label: string }) {
   return (
-    <div className="flex items-center gap-2">
-      <Badge variant="warning" dot>
-        Pendiente
-      </Badge>
-      {children}
-    </div>
-  );
-}
-
-function BackupRow({
-  icon,
-  label,
-  action,
-}: {
-  icon: React.ComponentProps<typeof Icon>["icon"];
-  label: string;
-  action: ReactNode;
-}) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <div className="flex min-w-0 items-center gap-2">
-        <Icon icon={icon} className="size-4 shrink-0 text-muted-foreground" />
-        <span className="truncate text-sm">{label}</span>
-      </div>
-      <div className="shrink-0">{action}</div>
-    </div>
-  );
-}
-
-/** Opens a Google-hosted (or app-hosted) artefact in a new tab. `noreferrer`
- * alongside `noopener` so the Drive/Calendar URL never leaks this app's
- * internal contract URL as a referrer. */
-function ExternalAction({ href, label }: { href: string; label: string }) {
-  return (
-    <Button
-      variant="outline"
-      size="sm"
-      render={<a href={href} target="_blank" rel="noopener noreferrer" />}
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="text-sm font-semibold text-primary-ink hover:underline"
     >
       {label}
-    </Button>
+    </a>
   );
 }
 

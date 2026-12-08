@@ -25,6 +25,7 @@ export const UPCOMING_WINDOW_DAYS = 30;
 
 export const RECENT_CONTRACTS_LIMIT = 5;
 export const UPCOMING_EVENTS_LIMIT = 5;
+export const COLLECTION_PROGRESS_LIMIT = 4;
 
 /** "Activo" = still in flight. `completed` and `cancelled` are terminal. */
 export const ACTIVE_CONTRACT_STATUSES: readonly ContractStatus[] = ["pre_contract", "confirmed"];
@@ -50,6 +51,8 @@ export interface DashboardContract {
   readonly clientName: string;
   readonly eventType: EventType;
   readonly eventDateIso: string;
+  /** `contracts.placeName` — free text, may be absent. */
+  readonly placeName: string | null;
   readonly contractStatus: ContractStatus;
   readonly paymentStatus: PaymentStatus;
   /** `contracts.total`, the creation-time snapshot (spec §6.5). */
@@ -95,6 +98,16 @@ export interface NearEventUnpaid {
   readonly amount: number;
 }
 
+/** One row of "Cobranza en vivo". */
+export interface CollectionProgressRow {
+  readonly id: string;
+  readonly clientName: string;
+  readonly collected: number;
+  readonly total: number;
+  /** 0-100, rounded, clamped: an overpaid contract still reads 100. */
+  readonly percent: number;
+}
+
 export interface RevenueSlice {
   readonly priceListId: string;
   readonly priceListName: string;
@@ -112,6 +125,7 @@ export interface DashboardData {
   readonly active: ActiveContracts;
   readonly upcomingCount: number;
   readonly nearEventUnpaid: NearEventUnpaid;
+  readonly collection: readonly CollectionProgressRow[];
   readonly recent: readonly DashboardContract[];
   readonly upcoming: readonly DashboardContract[];
   readonly revenueByPriceList: readonly RevenueSlice[];
@@ -239,6 +253,45 @@ export function nearEventUnpaid(
   return { count, amount: roundToCents(amount) };
 }
 
+/**
+ * "Cobranza en vivo": CONFIRMED contracts that still owe money and whose
+ * event has not happened yet, soonest event first, capped at `limit`
+ * (decision Q1). Pure over the already-scoped array, so a `normal` user
+ * only ever sees their own contracts.
+ */
+export function collectionProgress(
+  contracts: readonly DashboardContract[],
+  todayIso: string,
+  limit: number = COLLECTION_PROGRESS_LIMIT
+): CollectionProgressRow[] {
+  return contracts
+    .filter(
+      (contract) =>
+        contract.contractStatus === "confirmed" &&
+        contract.balanceDue > 0 &&
+        contract.eventDateIso >= todayIso
+    )
+    .sort((a, b) => a.eventDateIso.localeCompare(b.eventDateIso) || a.folio.localeCompare(b.folio))
+    .slice(0, limit)
+    .map((contract) => ({
+      id: contract.id,
+      clientName: contract.clientName,
+      collected: contract.collected,
+      total: contract.total,
+      percent:
+        contract.total > 0
+          ? Math.min(100, Math.round((contract.collected / contract.total) * 100))
+          : 0,
+    }));
+}
+
+/** Time-of-day greeting: días before 12h, tardes before 19h, noches after. */
+export function greetingForHour(hour: number): string {
+  if (hour < 12) return "Buenos días";
+  if (hour < 19) return "Buenas tardes";
+  return "Buenas noches";
+}
+
 /** Newest first by `createdAt` — "recientes" means recently CREATED, which
  *  is the order `/contratos` itself lists in, so the top of this table is
  *  always the top of that list. */
@@ -308,6 +361,7 @@ export function buildDashboard(
     active: activeContracts(contracts),
     upcomingCount: upcomingEvents(contracts, todayIso).length,
     nearEventUnpaid: nearEventUnpaid(contracts, todayIso),
+    collection: collectionProgress(contracts, todayIso),
     recent: recentContracts(contracts),
     upcoming: upcomingEvents(contracts, todayIso).slice(0, UPCOMING_EVENTS_LIMIT),
     revenueByPriceList: revenueByPriceList(contracts),

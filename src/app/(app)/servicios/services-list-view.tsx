@@ -19,6 +19,7 @@ import {
   TableHead,
   TableBody,
   TableCell,
+  TableFrame,
 } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty-state";
 
@@ -92,7 +93,7 @@ export function ServicesListView({ services, categories }: ServicesListViewProps
         </Select>
       </div>
 
-      <div className="overflow-x-auto rounded-lg ring-1 ring-foreground/10 shadow-sm">
+      <TableFrame>
         <Table>
           <TableHeader>
             <TableRow>
@@ -150,7 +151,7 @@ export function ServicesListView({ services, categories }: ServicesListViewProps
             ))}
           </TableBody>
         </Table>
-      </div>
+      </TableFrame>
     </div>
   );
 }

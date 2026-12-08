@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { PAYMENT_CONCEPT_LABEL, PAYMENT_METHOD_LABEL } from "@/lib/payments/labels";
+import { notify } from "@/lib/notify";
 import type { ReceiptDeliveryFailure } from "@/lib/payment-receipt/delivery";
 
 import { registerPayment } from "./actions";
@@ -74,12 +75,9 @@ interface RegisterPaymentDialogProps {
   /** Current "saldo por cobrar" (total − SUM(payments)), for the dialog's
    * informational overpayment notice only — never written anywhere. */
   balanceDue: number;
-  /** Renders either trigger from one implementation (design decision): the
-   * header's compact button, or the sidebar's full-width one. */
-  variant: "header" | "sidebar";
 }
 
-export function RegisterPaymentDialog({ contractId, balanceDue, variant }: RegisterPaymentDialogProps) {
+export function RegisterPaymentDialog({ contractId, balanceDue }: RegisterPaymentDialogProps) {
   const [open, setOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   // Mirrors the amount field for the overpayment notice only — kept as
@@ -129,6 +127,7 @@ export function RegisterPaymentDialog({ contractId, balanceDue, variant }: Regis
       setReceiptOutcome({ folio: result.folio, failures: result.receiptFailures });
       return;
     }
+    notify.success(`Pago ${result.folio} registrado.`);
     setOpen(false);
   }
 
@@ -145,15 +144,7 @@ export function RegisterPaymentDialog({ contractId, balanceDue, variant }: Regis
         }
       }}
     >
-      <DialogTrigger
-        render={
-          variant === "header" ? (
-            <Button type="button" size="sm" />
-          ) : (
-            <Button type="button" className="w-full" />
-          )
-        }
-      >
+      <DialogTrigger render={<Button type="button" size="lg" className="w-full" />}>
         Registrar pago
       </DialogTrigger>
       <DialogContent>

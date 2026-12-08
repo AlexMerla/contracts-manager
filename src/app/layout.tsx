@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
-import { Geist, Schibsted_Grotesk, Roboto_Mono } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans, Roboto_Mono } from "next/font/google";
+import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
-// Typography per docs/design-system.md §1.2: Schibsted Grotesk for UI/body,
-// Geist for display (headings, KPI/large amounts), Roboto Mono for
-// folios/IDs/audit trails.
-const schibstedGrotesk = Schibsted_Grotesk({
-  variable: "--font-schibsted",
+// Typography per docs/design-system.md §1.4: Inter for UI/body (font-sans),
+// Plus Jakarta Sans for headings and KPI/large amounts (font-heading),
+// Roboto Mono for folios/IDs/audit trails.
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const plusJakartaSans = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
 });
 
@@ -29,9 +30,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es"
-      className={`${schibstedGrotesk.variable} ${geistSans.variable} ${robotoMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${plusJakartaSans.variable} ${robotoMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <Toaster />
+      </body>
     </html>
   );
 }

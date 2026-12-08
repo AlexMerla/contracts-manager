@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PanelLeft, PanelLeftClose } from "lucide-react";
 
-import { APP_WORDMARK, NAV_GROUP_ORDER, navItemsForRole, type NavGroup } from "@/lib/navigation";
+import { NAV_GROUP_ORDER, navItemsForRole, type NavGroup } from "@/lib/navigation";
 import { NAV_ICONS } from "@/components/nav-icons";
 import { Icon } from "@/components/ui/icon";
 import { Separator } from "@/components/ui/separator";
@@ -33,30 +33,41 @@ export function SidebarNav({ user, collapsed, onToggleCollapse }: SidebarNavProp
   const items = navItemsForRole(user.role);
 
   return (
-    <nav className="flex h-full flex-col gap-1 p-2">
+    <nav aria-label="Principal" className="flex h-full flex-col gap-1 px-3.5 py-5">
       <div
         className={cn(
-          "flex items-center gap-2 px-2 py-2",
-          collapsed ? "justify-center" : "justify-center md:justify-between"
+          "flex items-center gap-2.5 px-1 pb-5",
+          collapsed ? "flex-col justify-center" : "flex-col justify-center md:flex-row md:justify-between"
         )}
       >
-        {!collapsed ? (
-          <span className="hidden truncate font-heading text-sm font-semibold text-[var(--brand-700)] md:inline dark:text-[var(--brand-500)]">
-            {APP_WORDMARK}
+        <span className="flex min-w-0 items-center gap-2.5">
+          <span
+            aria-hidden="true"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary font-heading text-[15px] font-bold text-primary-foreground"
+          >
+            T
           </span>
-        ) : null}
+          {!collapsed ? (
+            <span className="hidden min-w-0 flex-col leading-[1.2] md:flex">
+              <span className="truncate font-heading text-sm font-bold tracking-[-0.02em]">
+                Todo con un Solo
+              </span>
+              <span className="truncate text-xs text-muted-foreground">Proveedor</span>
+            </span>
+          ) : null}
+        </span>
         <button
           type="button"
           onClick={onToggleCollapse}
           aria-label={collapsed ? "Expandir menú" : "Contraer menú"}
           aria-expanded={!collapsed}
-          className="flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+          className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
         >
           <Icon icon={collapsed ? PanelLeft : PanelLeftClose} />
         </button>
       </div>
 
-      <div className="flex flex-1 flex-col gap-4 overflow-y-auto">
+      <div className="flex flex-1 flex-col gap-5 overflow-y-auto">
         {NAV_GROUP_ORDER.map((group) => {
           const groupItems = items.filter((item) => item.group === group);
           if (groupItems.length === 0) return null;
@@ -72,7 +83,7 @@ export function SidebarNav({ user, collapsed, onToggleCollapse }: SidebarNavProp
                   />
                   <span
                     className={cn(
-                      "px-2 text-xs font-medium tracking-wide text-muted-foreground uppercase",
+                      "px-3.5 text-[11px] font-bold tracking-[0.06em] text-muted-foreground uppercase",
                       collapsed ? "hidden" : "hidden md:block"
                     )}
                   >
@@ -89,11 +100,11 @@ export function SidebarNav({ user, collapsed, onToggleCollapse }: SidebarNavProp
                     href={item.href}
                     aria-label={item.label}
                     className={cn(
-                      "flex items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium",
+                      "flex h-10 items-center gap-3 rounded-full px-3.5 text-sm font-medium",
                       collapsed ? "justify-center" : "justify-center md:justify-start",
                       active
-                        ? "bg-[var(--accent-50)] text-[var(--accent-700)] dark:bg-[var(--accent-500)]/15 dark:text-[var(--accent-500)]"
-                        : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                        ? "bg-sidebar-primary font-semibold text-sidebar-primary-foreground"
+                        : "text-foreground-soft hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                     )}
                   >
                     <Icon icon={NAV_ICONS[item.icon]} />

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { formatInstantShort } from "@/lib/dates";
 import { auth } from "@/lib/auth";
 import { ForbiddenError, UnauthorizedError, requireRole } from "@/lib/authorization";
 import { getGoogleConnection } from "@/lib/google/connection";
@@ -13,12 +14,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { PageHeader } from "@/components/page-header";
-
-const dateTimeFormatter = new Intl.DateTimeFormat("es-MX", {
-  dateStyle: "long",
-  timeStyle: "short",
-});
+import { Page } from "@/components/page";
+import { PageHero } from "@/components/page-hero";
 
 interface GoogleSettingsPageProps {
   searchParams: Promise<{ success?: string; error?: string }>;
@@ -46,12 +43,12 @@ export default async function GoogleSettingsPage({ searchParams }: GoogleSetting
   const status = await getGoogleConnection();
 
   return (
-    <>
-      <PageHeader
+    <Page>
+      <PageHero
         title="Configuración"
-        subtitle="Conexión de la cuenta de Google Master (Drive y Calendario)."
+        description="Conexión de la cuenta de Google Master (Drive y Calendario)."
       />
-      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-4 px-7 py-6">
+      <div className="flex flex-col gap-4">
         {success ? (
           <Alert
             tone="success"
@@ -90,7 +87,7 @@ export default async function GoogleSettingsPage({ searchParams }: GoogleSetting
 
             {status.connectedAt ? (
               <p className="text-sm text-muted-foreground">
-                Última conexión: {dateTimeFormatter.format(status.connectedAt)}.
+                Última conexión: {formatInstantShort(status.connectedAt)}.
               </p>
             ) : null}
 
@@ -110,6 +107,6 @@ export default async function GoogleSettingsPage({ searchParams }: GoogleSetting
           </CardContent>
         </Card>
       </div>
-    </>
+    </Page>
   );
 }
