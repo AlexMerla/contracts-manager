@@ -30,7 +30,7 @@ function roleLabel(role: ShellUser["role"]): string {
 
 function InitialsCircle({ name }: { name: string }) {
   return (
-    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-medium text-secondary-foreground">
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground">
       {initialsFor(name)}
     </span>
   );
@@ -47,7 +47,7 @@ function SignOutButton({ tooltipSide }: { tooltipSide: "top" | "right" }) {
             <button
               type="submit"
               aria-label="Cerrar sesión"
-              className="flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-hidden hover:bg-accent hover:text-destructive focus-visible:bg-accent"
+              className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground outline-hidden hover:bg-sidebar-accent hover:text-destructive focus-visible:bg-sidebar-accent"
             >
               <Icon icon={LogOut} />
             </button>
@@ -90,7 +90,7 @@ export function UserChip({ user, collapsed }: UserChipProps) {
 
       <div
         className={cn(
-          "items-center gap-2 rounded-md p-1.5",
+          "items-center gap-2 rounded-lg p-1.5",
           collapsed ? "hidden" : "hidden md:flex"
         )}
       >

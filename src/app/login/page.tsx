@@ -23,7 +23,7 @@ export default function LoginPage() {
     <div className="grid min-h-full flex-1 lg:grid-cols-2">
       <div className="flex flex-1 flex-col items-center justify-center px-6 py-12">
         <div className="w-full max-w-sm">
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">
+          <h1 className="font-heading text-3xl font-bold tracking-[-0.02em]">
             Iniciar sesión
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -37,7 +37,7 @@ export default function LoginPage() {
       </div>
 
       <div className="hidden bg-surface-inverse text-surface-inverse-foreground lg:flex lg:flex-col lg:justify-center lg:px-12">
-        <p className="font-heading text-sm font-medium tracking-wide uppercase opacity-80">
+        <p className="text-xs font-semibold tracking-[0.05em] text-highlight uppercase">
           Todo con un Solo Proveedor
         </p>
         <ul className="mt-6 flex flex-col gap-5">

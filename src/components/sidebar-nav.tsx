@@ -41,7 +41,7 @@ export function SidebarNav({ user, collapsed, onToggleCollapse }: SidebarNavProp
         )}
       >
         {!collapsed ? (
-          <span className="hidden truncate font-heading text-sm font-semibold text-primary md:inline">
+          <span className="hidden truncate font-heading text-sm font-bold text-primary md:inline">
             {APP_WORDMARK}
           </span>
         ) : null}
@@ -50,7 +50,7 @@ export function SidebarNav({ user, collapsed, onToggleCollapse }: SidebarNavProp
           onClick={onToggleCollapse}
           aria-label={collapsed ? "Expandir menú" : "Contraer menú"}
           aria-expanded={!collapsed}
-          className="flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+          className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
         >
           <Icon icon={collapsed ? PanelLeft : PanelLeftClose} />
         </button>
@@ -89,11 +89,11 @@ export function SidebarNav({ user, collapsed, onToggleCollapse }: SidebarNavProp
                     href={item.href}
                     aria-label={item.label}
                     className={cn(
-                      "flex items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium",
+                      "flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium",
                       collapsed ? "justify-center" : "justify-center md:justify-start",
                       active
                         ? "bg-sidebar-primary text-sidebar-primary-foreground"
-                        : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                        : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                     )}
                   >
                     <Icon icon={NAV_ICONS[item.icon]} />
