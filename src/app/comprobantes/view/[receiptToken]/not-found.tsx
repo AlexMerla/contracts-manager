@@ -8,7 +8,7 @@ export default function ReceiptViewerNotFound() {
       <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
         Todo con un Solo Proveedor
       </p>
-      <h1 className="font-display text-xl font-semibold">Este enlace no está disponible</h1>
+      <h1 className="font-heading text-xl font-semibold">Este enlace no está disponible</h1>
       <p className="text-sm text-muted-foreground">
         Revise que el enlace esté completo o solicítenos uno nuevo.
       </p>

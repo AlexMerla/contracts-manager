@@ -84,7 +84,7 @@ export default async function ContractViewerPage({ params }: ContractViewerPageP
         <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
           Todo con un Solo Proveedor
         </p>
-        <h1 className="font-display text-2xl font-semibold">
+        <h1 className="font-heading text-2xl font-semibold">
           {clientImage.label} <span className="font-mono">{contract.folio}</span>
         </h1>
         <p className="text-sm text-muted-foreground">

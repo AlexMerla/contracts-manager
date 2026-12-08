@@ -30,7 +30,7 @@ function roleLabel(role: ShellUser["role"]): string {
 
 function InitialsCircle({ name }: { name: string }) {
   return (
-    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--brand-50)] text-xs font-medium text-[var(--brand-700)] dark:bg-[var(--brand-500)]/15 dark:text-[var(--brand-500)]">
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-medium text-secondary-foreground">
       {initialsFor(name)}
     </span>
   );

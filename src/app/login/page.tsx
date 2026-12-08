@@ -36,7 +36,7 @@ export default function LoginPage() {
         </div>
       </div>
 
-      <div className="hidden bg-brand text-brand-foreground lg:flex lg:flex-col lg:justify-center lg:px-12">
+      <div className="hidden bg-surface-inverse text-surface-inverse-foreground lg:flex lg:flex-col lg:justify-center lg:px-12">
         <p className="font-heading text-sm font-medium tracking-wide uppercase opacity-80">
           Todo con un Solo Proveedor
         </p>

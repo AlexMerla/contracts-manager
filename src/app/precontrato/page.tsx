@@ -102,14 +102,11 @@ export default async function PrecontratoPage() {
     <main className="flex flex-1 flex-col">
       {/* Marketing-style hero, added ABOVE the step flow per the late
           design amendment — presentational only, does not touch the
-          cart/form step mechanics below. First use anywhere in this
-          codebase of the `brand` surface/button combination
-          (docs/design-system.md §1.1/§2: "wordmark, links, and
-          onboarding/marketing surfaces only"). */}
+          cart/form step mechanics below. */}
       <section className="border-b bg-background">
         <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-8 px-5 py-12 sm:px-7 lg:flex-row lg:items-center">
           <div className="flex flex-1 flex-col gap-4">
-            <p className="font-heading text-sm font-medium tracking-wide text-[var(--brand-700)] uppercase">
+            <p className="font-heading text-sm font-medium tracking-wide text-primary uppercase">
               Todo con un Solo Proveedor
             </p>
             <h1 className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -127,13 +124,13 @@ export default async function PrecontratoPage() {
           </div>
 
           {/* Hero image placeholder per the design amendment — a tasteful
-              brand-tinted panel, never an illustration or emoji
+              primary-tinted panel, never an illustration or emoji
               (docs/design-system.md §3), until real photography exists. */}
           <div
             aria-hidden="true"
-            className="flex h-40 flex-1 items-center justify-center rounded-xl bg-[var(--brand-50)] sm:h-56 lg:max-w-sm"
+            className="flex h-40 flex-1 items-center justify-center rounded-xl bg-secondary sm:h-56 lg:max-w-sm"
           >
-            <Icon icon={Gift} className="size-16 text-[var(--brand-600)]" />
+            <Icon icon={Gift} className="size-16 text-primary" />
           </div>
         </div>
       </section>

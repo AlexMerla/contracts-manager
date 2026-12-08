@@ -41,7 +41,7 @@ export function SidebarNav({ user, collapsed, onToggleCollapse }: SidebarNavProp
         )}
       >
         {!collapsed ? (
-          <span className="hidden truncate font-heading text-sm font-semibold text-[var(--brand-700)] md:inline dark:text-[var(--brand-500)]">
+          <span className="hidden truncate font-heading text-sm font-semibold text-primary md:inline">
             {APP_WORDMARK}
           </span>
         ) : null}
@@ -92,7 +92,7 @@ export function SidebarNav({ user, collapsed, onToggleCollapse }: SidebarNavProp
                       "flex items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium",
                       collapsed ? "justify-center" : "justify-center md:justify-start",
                       active
-                        ? "bg-[var(--accent-50)] text-[var(--accent-700)] dark:bg-[var(--accent-500)]/15 dark:text-[var(--accent-500)]"
+                        ? "bg-sidebar-primary text-sidebar-primary-foreground"
                         : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                     )}
                   >

@@ -52,7 +52,7 @@ export default async function ReceiptViewerPage({ params }: ReceiptViewerPagePro
         <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
           Todo con un Solo Proveedor
         </p>
-        <h1 className="font-display text-2xl font-semibold">
+        <h1 className="font-heading text-2xl font-semibold">
           Comprobante de pago <span className="font-mono">{snapshot.paymentFolio}</span>
         </h1>
         <p className="text-sm text-muted-foreground">
