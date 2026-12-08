@@ -12,23 +12,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { EmptyState } from "@/components/ui/empty-state";
+import { AvatarTile } from "@/components/avatar-tile";
 import { Money } from "@/components/money";
 import { StatusPill } from "@/components/status-pill";
 import type { DashboardContract } from "@/lib/dashboard/dashboard-data";
-
-// dd/mm/aaaa per design-system §3 — explicitly NOT `dateStyle: "short"`,
-// which renders a 2-digit year in es-MX. UTC because `eventDate` is
-// `@db.Date`.
-const dateFormatter = new Intl.DateTimeFormat("es-MX", {
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
-export function formatEventDate(eventDateIso: string): string {
-  return dateFormatter.format(new Date(`${eventDateIso}T00:00:00Z`));
-}
+import { formatDateShort } from "@/lib/dates";
+import { EVENT_TYPE_LABEL } from "@/lib/event-type";
 
 /**
  * The mockup prints folios as `CT-0412`. Real folios are a plain 5-digit
@@ -40,7 +29,7 @@ export function RecentContractsCard({ rows }: { rows: readonly DashboardContract
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Contratos recientes</CardTitle>
+        <CardTitle className="text-[22px]">Contratos recientes</CardTitle>
         <CardAction>
           <Button variant="ghost" size="sm" render={<Link href="/contratos" />}>
             Ver todos
@@ -52,10 +41,10 @@ export function RecentContractsCard({ rows }: { rows: readonly DashboardContract
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Folio</TableHead>
               <TableHead>Cliente</TableHead>
-              <TableHead>Fecha del evento</TableHead>
-              <TableHead>Pago</TableHead>
+              <TableHead>Evento</TableHead>
+              <TableHead>Fecha</TableHead>
+              <TableHead>Estado</TableHead>
               <TableHead className="text-right">Total</TableHead>
             </TableRow>
           </TableHeader>
@@ -78,17 +67,27 @@ export function RecentContractsCard({ rows }: { rows: readonly DashboardContract
             ) : null}
             {rows.map((row) => (
               <TableRow key={row.id}>
-                <TableCell className="font-mono text-sm">
-                  <Link href={`/contratos/${row.id}`} className="hover:underline">
-                    {row.folio}
-                  </Link>
-                </TableCell>
-                <TableCell>{row.clientName}</TableCell>
-                <TableCell>{formatEventDate(row.eventDateIso)}</TableCell>
                 <TableCell>
-                  <StatusPill kind="pago" value={row.paymentStatus} />
+                  <div className="flex items-center gap-3">
+                    <AvatarTile name={row.clientName} />
+                    <div className="flex min-w-0 flex-col leading-[1.3]">
+                      <Link href={`/contratos/${row.id}`} className="font-semibold hover:underline">
+                        {row.clientName}
+                      </Link>
+                      <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                        {row.folio}
+                      </span>
+                    </div>
+                  </div>
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell className="text-foreground-soft">{EVENT_TYPE_LABEL[row.eventType]}</TableCell>
+                <TableCell className="text-foreground-soft tabular-nums">
+                  {formatDateShort(row.eventDateIso)}
+                </TableCell>
+                <TableCell>
+                  <StatusPill kind="contrato" value={row.contractStatus} />
+                </TableCell>
+                <TableCell className="text-right font-semibold">
                   <Money amount={row.total} />
                 </TableCell>
               </TableRow>

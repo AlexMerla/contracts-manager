@@ -27,7 +27,7 @@ export function RevenueByPriceList({ slices }: { slices: readonly RevenueSlice[]
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Ingresos por lista de precios</CardTitle>
+        <CardTitle className="text-[22px]">Ingresos por lista de precios</CardTitle>
       </CardHeader>
       <CardContent className={slices.length === 0 ? "p-0" : undefined}>
         {slices.length === 0 ? (
@@ -46,7 +46,7 @@ export function RevenueByPriceList({ slices }: { slices: readonly RevenueSlice[]
                 <span className="w-32 shrink-0 truncate" title={slice.priceListName}>
                   {slice.priceListName}
                 </span>
-                <span aria-hidden className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
+                <span aria-hidden className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-secondary">
                   <span
                     className="block h-full rounded-full"
                     style={{
