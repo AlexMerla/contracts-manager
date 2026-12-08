@@ -169,10 +169,10 @@ export function StepConfirm({
       )}
 
       <WizardStepFooter>
-        <Button type="button" variant="ghost" disabled={isSubmitting} onClick={onBack}>
+        <Button type="button" variant="outline" size="lg" disabled={isSubmitting} onClick={onBack}>
           Atrás
         </Button>
-        <Button type="button" disabled={!canConfirm} onClick={onConfirm}>
+        <Button type="button" size="lg" disabled={!canConfirm} onClick={onConfirm}>
           {isSubmitting ? "Enviando…" : "Confirmar pedido"}
         </Button>
       </WizardStepFooter>

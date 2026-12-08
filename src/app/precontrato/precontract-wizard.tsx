@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { contractViewerPath } from "@/lib/app-url";
 import { calculateDefaultDeposit, type DepositThresholds } from "@/lib/deposit";
 import type { ContractDataFormValues } from "@/lib/contracts/order-schemas";
-import { Card, CardContent } from "@/components/ui/card";
+import { Page } from "@/components/page";
 import { Stepper } from "@/components/ui/stepper";
 
 import { createPublicPreContract } from "./actions";
@@ -181,19 +181,15 @@ export function PrecontractWizard({
   const visibleSteps: StepNumber[] = needsServiceStep ? [1, 2, 3, 4] : [1, 3, 4];
 
   return (
-    <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-5 py-8 sm:px-7">
+    <Page>
       {/* Numbers what is SHOWN (1..N), not the internal `StepNumber` — same
           rule as the internal wizard's stepper. */}
-      <Card>
-        <CardContent>
-          <Stepper
-            steps={visibleSteps.map((n) => ({ id: n, label: STEP_LABELS[n] }))}
-            currentId={step}
-          />
-        </CardContent>
-      </Card>
+      <Stepper
+        steps={visibleSteps.map((n) => ({ id: n, label: STEP_LABELS[n] }))}
+        currentId={step}
+      />
 
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
           {step === 1 && (
             <StepPackages
@@ -257,6 +253,6 @@ export function PrecontractWizard({
           contractData={contractData}
         />
       </div>
-    </div>
+    </Page>
   );
 }

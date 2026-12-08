@@ -4,8 +4,10 @@ import { cache } from "react";
 
 import { contractViewerImagePath } from "@/lib/app-url";
 import { clientFacingImage } from "@/lib/contract-template/client-facing-variant";
+import { formatDateShort, toIsoDate } from "@/lib/dates";
 import { EVENT_TYPE_LABEL } from "@/lib/event-type";
 import { prisma } from "@/lib/prisma";
+import { PageHero } from "@/components/page-hero";
 
 // Sprint-07 task 1 / spec §10 — the unauthenticated contract viewer. This is
 // the destination of the WhatsApp link sent through HighLevel and of the button in
@@ -35,13 +37,6 @@ const findViewerContract = cache(async (viewerToken: string) =>
     },
   })
 );
-
-const dateFormatter = new Intl.DateTimeFormat("es-MX", {
-  dateStyle: "long",
-  // `eventDate` is `@db.Date` → UTC midnight; formatting in the server's own
-  // zone would print the previous day on a negative-offset host.
-  timeZone: "UTC",
-});
 
 interface ContractViewerPageProps {
   params: Promise<{ viewerToken: string }>;
@@ -79,19 +74,17 @@ export default async function ContractViewerPage({ params }: ContractViewerPageP
   const imageUrl = contractViewerImagePath(viewerToken, clientImage.variant, contract.updatedAt);
 
   return (
-    <main className="mx-auto flex w-full max-w-[920px] flex-col gap-6 px-5 py-10">
-      <header className="flex flex-col gap-1">
-        <p className="text-xs font-semibold tracking-[0.05em] text-muted-foreground uppercase">
-          Todo con un Solo Proveedor
-        </p>
-        <h1 className="font-heading text-3xl font-bold tracking-[-0.02em]">
-          {clientImage.label} <span className="font-mono">{contract.folio}</span>
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          {contract.clientName} · {EVENT_TYPE_LABEL[contract.eventType]} del{" "}
-          {dateFormatter.format(contract.eventDate)}
-        </p>
-      </header>
+    <main className="mx-auto flex w-full max-w-[920px] flex-col gap-6 px-5 py-10 md:px-10 md:py-14">
+      <PageHero
+        eyebrow={
+          <>
+            Todo con un Solo Proveedor ·{" "}
+            <span className="font-mono tracking-normal tabular-nums">{contract.folio}</span>
+          </>
+        }
+        title={clientImage.label}
+        description={`${contract.clientName} · ${EVENT_TYPE_LABEL[contract.eventType]} del ${formatDateShort(toIsoDate(contract.eventDate))}`}
+      />
 
       {/* Plain <img>, not next/image: the bytes come from a dynamic route
           handler that regenerates them per request, so Next's optimizer has

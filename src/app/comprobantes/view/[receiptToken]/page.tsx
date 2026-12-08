@@ -4,6 +4,7 @@ import { cache } from "react";
 import { Download } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { PageHero } from "@/components/page-hero";
 import { paymentReceiptImagePath } from "@/lib/app-url";
 import { formatMoney } from "@/lib/contract-template/format-money";
 import { findPublicReceipt } from "@/lib/payment-receipt/public-receipt";
@@ -47,19 +48,22 @@ export default async function ReceiptViewerPage({ params }: ReceiptViewerPagePro
   const fileName = receiptFileName(snapshot.paymentFolio);
 
   return (
-    <main className="mx-auto flex w-full max-w-[720px] flex-col gap-6 px-5 py-10">
-      <header className="flex flex-col gap-1">
-        <p className="text-xs font-semibold tracking-[0.05em] text-muted-foreground uppercase">
-          Todo con un Solo Proveedor
-        </p>
-        <h1 className="font-heading text-3xl font-bold tracking-[-0.02em]">
-          Comprobante de pago <span className="font-mono">{snapshot.paymentFolio}</span>
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          {snapshot.clientName} · {formatMoney(snapshot.amountCents / 100)} · Contrato{" "}
-          <span className="font-mono">{snapshot.contractFolio}</span>
-        </p>
-      </header>
+    <main className="mx-auto flex w-full max-w-[720px] flex-col gap-6 px-5 py-10 md:px-10 md:py-14">
+      <PageHero
+        eyebrow={
+          <>
+            Todo con un Solo Proveedor ·{" "}
+            <span className="font-mono tracking-normal tabular-nums">{snapshot.paymentFolio}</span>
+          </>
+        }
+        title="Comprobante de pago"
+        description={
+          <>
+            {snapshot.clientName} · {formatMoney(snapshot.amountCents / 100)} · Contrato{" "}
+            <span className="font-mono tabular-nums">{snapshot.contractFolio}</span>
+          </>
+        }
+      />
 
       {/* Plain <img>: the bytes come from a dynamic route handler. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -70,7 +74,7 @@ export default async function ReceiptViewerPage({ params }: ReceiptViewerPagePro
       />
 
       <div>
-        <Button render={<a href={`${imageUrl}?descargar=1`} download={fileName} />}>
+        <Button size="lg" render={<a href={`${imageUrl}?descargar=1`} download={fileName} />}>
           <Download aria-hidden="true" />
           Descargar comprobante
         </Button>
