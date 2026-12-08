@@ -32,7 +32,7 @@ export function AppShell({ user, defaultCollapsed, children }: AppShellProps) {
         <aside
           className={
             "sticky top-0 h-svh shrink-0 border-r border-sidebar-border bg-sidebar transition-[width] duration-[180ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none " +
-            (collapsed ? "w-16" : "w-16 md:w-[236px]")
+            (collapsed ? "w-16" : "w-16 md:w-60")
           }
         >
           <SidebarNav user={user} collapsed={collapsed} onToggleCollapse={toggle} />

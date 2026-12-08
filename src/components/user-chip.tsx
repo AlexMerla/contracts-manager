@@ -3,7 +3,7 @@
 import { LogOut } from "lucide-react";
 
 import { signOutAction } from "@/lib/actions/sign-out";
-import { initialsFor } from "@/lib/initials";
+import { AvatarTile } from "@/components/avatar-tile";
 import { Icon } from "@/components/ui/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -18,14 +18,6 @@ interface UserChipProps {
 // ("Super Usuario" / "Usuario Normal").
 function roleLabel(role: ShellUser["role"]): string {
   return role === "super" ? "Super Usuario" : "Usuario Normal";
-}
-
-function InitialsCircle({ name }: { name: string }) {
-  return (
-    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground">
-      {initialsFor(name)}
-    </span>
-  );
 }
 
 // A direct one-click action, not a menu item: the icon itself is the
@@ -69,7 +61,7 @@ export function UserChip({ user, collapsed }: UserChipProps) {
           <TooltipTrigger
             render={
               <span className="flex cursor-default">
-                <InitialsCircle name={user.name} />
+                <AvatarTile name={user.name} size="sm" />
               </span>
             }
           />
@@ -82,11 +74,11 @@ export function UserChip({ user, collapsed }: UserChipProps) {
 
       <div
         className={cn(
-          "items-center gap-2 rounded-lg p-1.5",
+          "items-center gap-2.5 rounded-2xl border border-border bg-card p-2.5",
           collapsed ? "hidden" : "hidden md:flex"
         )}
       >
-        <InitialsCircle name={user.name} />
+        <AvatarTile name={user.name} size="sm" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-sm font-medium">{user.name}</span>
           <span className="truncate text-xs text-muted-foreground">{roleLabel(user.role)}</span>
