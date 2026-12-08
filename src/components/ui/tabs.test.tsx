@@ -79,3 +79,24 @@ describe("Tabs primitive (spec Requirement 6)", () => {
     expect(htmlB).toContain("Panel B");
   });
 });
+
+describe("Tabs pill variant", () => {
+  it("pill list exposes data-variant and the active tab inverts to bg-foreground with a highlight count", () => {
+    const html = renderToStaticMarkup(
+      <Tabs defaultValue="a">
+        <TabsList variant="pill">
+          <TabsTab value="a" count={3}>
+            Confirmado
+          </TabsTab>
+        </TabsList>
+        <TabsPanel value="a">Panel A</TabsPanel>
+      </Tabs>
+    );
+
+    expect(html).toContain('data-variant="pill"');
+    const activeTabHtml = html.match(/<button[^>]*data-active=""[^>]*>/)![0];
+    expect(activeTabHtml).toContain("data-active:bg-foreground");
+    expect(html).toContain("group-data-active/tab:bg-highlight");
+  });
+});
+

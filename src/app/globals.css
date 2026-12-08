@@ -16,6 +16,21 @@
   --color-highlight-foreground: var(--highlight-foreground);
   --color-surface-inverse: var(--surface-inverse);
   --color-surface-inverse-foreground: var(--surface-inverse-foreground);
+  --color-surface-inverse-muted: var(--surface-inverse-muted);
+  --color-surface-inverse-eyebrow: var(--surface-inverse-eyebrow);
+  --color-surface-inverse-raised: var(--surface-inverse-raised);
+  --color-surface-inverse-track: var(--surface-inverse-track);
+  --color-surface-inverse-border: var(--surface-inverse-border);
+  --color-primary-ink: var(--primary-ink);
+  --color-foreground-soft: var(--foreground-soft);
+  --color-highlight-ink: var(--highlight-ink);
+  --color-progress-soft: var(--progress-soft);
+  --color-toast-danger: var(--toast-danger);
+  --color-avatar-1: var(--avatar-1);
+  --color-avatar-2: var(--avatar-2);
+  --color-avatar-3: var(--avatar-3);
+  --color-avatar-4: var(--avatar-4);
+  --color-avatar-5: var(--avatar-5);
   --color-chart-grid: var(--chart-grid);
   --color-success: var(--success-solid);
   --color-success-bg: var(--success-bg);
@@ -100,23 +115,38 @@
   --ring: #4823ff;
 
   /* Semantic status pairs — vocabulary mapping lives in design-system.md §1.2 */
-  --success-solid: #147a4b;
-  --success-bg: #e3f4ea;
+  --success-solid: #15803d;
+  --success-bg: #e7f6ec;
   --success-fg: #0c5634;
   --warning-solid: #a35a00;
-  --warning-bg: #fdf0d5;
-  --warning-fg: #6f3d00;
-  --danger-solid: #c8283b;
-  --danger-bg: #fde8eb;
-  --danger-fg: #911a2b;
+  --warning-bg: #fff1e0;
+  --warning-fg: #8a3b00;
+  --danger-solid: #b42318;
+  --danger-bg: #fdecea;
+  --danger-fg: #a8201a;
   --info-solid: #1e66c8;
-  --info-bg: #e4f0fe;
-  --info-fg: #144c94;
+  --info-bg: #e3f1ff;
+  --info-fg: #0b4a80;
 
   --highlight: #e7ff6e;
   --highlight-foreground: #18161a;
+  --highlight-ink: #2a3300;
+  --primary-ink: #3a1fe0;
+  --foreground-soft: #3f3b4a;
   --surface-inverse: #1e1b22;
   --surface-inverse-foreground: #fafaf8;
+  --surface-inverse-muted: #c9c5d3;
+  --surface-inverse-eyebrow: #b9b4ff;
+  --surface-inverse-raised: #2a2631;
+  --surface-inverse-track: rgb(255 255 255 / 0.1);
+  --surface-inverse-border: transparent;
+  --progress-soft: #7e78ff;
+  --toast-danger: #ff6b7a;
+  --avatar-1: #4823ff;
+  --avatar-2: #1f6fc8;
+  --avatar-3: #c2521c;
+  --avatar-4: #15803d;
+  --avatar-5: #5b54e8;
 
   /* Categorical palette — fixed order, same index = same meaning on every
      screen; `EVENT_TYPE_CHART_TOKEN` in src/lib/event-type.ts owns the
@@ -137,7 +167,7 @@
   --sidebar: #fafaf8;
   --sidebar-foreground: #18161a;
   --sidebar-primary: #ede9ff;
-  --sidebar-primary-foreground: #3510e0;
+  --sidebar-primary-foreground: #2a12b8;
   --sidebar-accent: #f1eeff;
   --sidebar-accent-foreground: #18161a;
   --sidebar-border: #ede9ff;
@@ -187,8 +217,16 @@
 
   --highlight: #e7ff6e;
   --highlight-foreground: #18161a;
-  --surface-inverse: #1e1b22;
+  --highlight-ink: #2a3300;
+  --primary-ink: #b9b4ff;
+  --foreground-soft: #cfcadb;
+  --surface-inverse: #26222e;
   --surface-inverse-foreground: #fafaf8;
+  --surface-inverse-border: #3a3546;
+  --surface-inverse-raised: #322d3b;
+  --surface-inverse-muted: #c9c5d3;
+  --surface-inverse-eyebrow: #b9b4ff;
+  --progress-soft: #8f8aff;
 
   --chart-1: #8f8aff;
   --chart-2: #f06595;

@@ -21,17 +21,19 @@ const PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = {
   pending: "Pendiente",
 };
 
-describe("StatusPill dot (spec Requirement 2)", () => {
-  it("contrato branch renders dot styling and unchanged label", () => {
+describe("StatusPill tones", () => {
+  it("contrato branch renders the lime tone, no dot, and unchanged label", () => {
     const html = renderToStaticMarkup(<StatusPill kind="contrato" value="confirmed" />);
-    expect(html).toContain('data-slot="badge-dot"');
+    expect(html).toContain("bg-highlight");
+    expect(html).not.toContain("badge-dot");
     expect(html).toContain("Confirmado");
   });
 
-  it("pago branch renders dot styling and unchanged label", () => {
-    const html = renderToStaticMarkup(<StatusPill kind="pago" value="deposit_paid" />);
-    expect(html).toContain('data-slot="badge-dot"');
-    expect(html).toContain("Anticipo pagado");
+  it("pago branch renders the warning tone, no dot, and unchanged label", () => {
+    const html = renderToStaticMarkup(<StatusPill kind="pago" value="partial" />);
+    expect(html).toContain("bg-warning-bg");
+    expect(html).not.toContain("badge-dot");
+    expect(html).toContain("Pago parcial");
   });
 
   it("all ContractStatus labels remain unchanged", () => {

@@ -3,33 +3,14 @@ import { describe, expect, it } from "vitest";
 
 import { Progress, resolveAutoTone } from "@/components/ui/progress";
 
-// KNOWN SPEC/DESIGN DISCREPANCY (flagged for sdd-verify, do not "fix" here):
-// spec Requirement 8's literal Given/When/Then text describes a 2-band split
-// (accent for value 0/null, warning for any partial 0<value<max, success at
-// or over max). The design's actual, typechecked-against-the-real-repo code
-// implements a DIFFERENT 3-band split per docs/design-system.md §2's literal
-// "amber -> indigo -> green (flat bands, not a gradient)" rule, at a 50%
-// threshold: warning below 50%, accent from 50% up to (not including) 100%,
-// success at/over 100%. Example of the conflict: resolveAutoTone(0, 100) is
-// "accent" under the spec's literal text but "warning" under the shipped
-// code. This test asserts against the shipped code's actual banding, per
-// design deviation #3 — the design supersedes the stale spec text.
-describe("resolveAutoTone (design's actual 3-band split, NOT spec's literal 2-band text)", () => {
-  it("null value or max<=0 resolves warning", () => {
-    expect(resolveAutoTone(null, 100)).toBe("warning");
-    expect(resolveAutoTone(50, 0)).toBe("warning");
-    expect(resolveAutoTone(50, -10)).toBe("warning");
+describe("resolveAutoTone light surface", () => {
+  it("null value or max<=0 resolves accent", () => {
+    expect(resolveAutoTone(null, 100)).toBe("accent");
+    expect(resolveAutoTone(50, 0)).toBe("accent");
   });
 
-  it("values below 50% resolve warning", () => {
-    expect(resolveAutoTone(0, 100)).toBe("warning");
-    expect(resolveAutoTone(25, 100)).toBe("warning");
-    expect(resolveAutoTone(49, 100)).toBe("warning");
-  });
-
-  it("values from 50% up to (not including) 100% resolve accent", () => {
-    expect(resolveAutoTone(50, 100)).toBe("accent");
-    expect(resolveAutoTone(75, 100)).toBe("accent");
+  it("values under 100% resolve accent", () => {
+    expect(resolveAutoTone(0, 100)).toBe("accent");
     expect(resolveAutoTone(99, 100)).toBe("accent");
   });
 
@@ -39,11 +20,35 @@ describe("resolveAutoTone (design's actual 3-band split, NOT spec's literal 2-ba
   });
 });
 
+describe("resolveAutoTone dark surface", () => {
+  it("values under 50% resolve soft", () => {
+    expect(resolveAutoTone(null, 100, "dark")).toBe("soft");
+    expect(resolveAutoTone(49, 100, "dark")).toBe("soft");
+  });
+
+  it("values at or over 50% resolve highlight", () => {
+    expect(resolveAutoTone(50, 100, "dark")).toBe("highlight");
+    expect(resolveAutoTone(100, 100, "dark")).toBe("highlight");
+  });
+});
+
 describe("Progress rendering (spec Requirement 8's SSR scenario)", () => {
   it("renders width from value/max plus role=progressbar and aria-valuenow (Base UI defaults)", () => {
     const html = renderToStaticMarkup(<Progress value={40} max={100} />);
     expect(html).toContain("width:40%");
     expect(html).toContain('role="progressbar"');
     expect(html).toContain('aria-valuenow="40"');
+  });
+
+  it("paints the dark track and tone classes on the dark surface", () => {
+    const html = renderToStaticMarkup(<Progress value={80} tone="auto" surface="dark" />);
+    expect(html).toContain("bg-surface-inverse-track");
+    expect(html).toContain("bg-highlight");
+  });
+
+  it("paints the lilac track and violet fill on the light surface", () => {
+    const html = renderToStaticMarkup(<Progress value={40} tone="auto" />);
+    expect(html).toContain("bg-secondary");
+    expect(html).toContain("bg-primary");
   });
 });

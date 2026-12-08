@@ -13,6 +13,24 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
   ]),
+  {
+    // Toasts go through src/lib/notify.ts (docs/design-system.md, Feedback).
+    files: ["**/*.{ts,tsx}"],
+    ignores: ["src/components/ui/sonner.tsx", "src/lib/notify.ts", "src/lib/notify.test.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "sonner",
+              message: "Use notify from @/lib/notify instead of importing sonner directly.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 ]);
 
 export default eslintConfig;

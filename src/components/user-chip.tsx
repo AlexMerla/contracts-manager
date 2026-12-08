@@ -3,6 +3,7 @@
 import { LogOut } from "lucide-react";
 
 import { signOutAction } from "@/lib/actions/sign-out";
+import { initialsFor } from "@/lib/initials";
 import { Icon } from "@/components/ui/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -11,15 +12,6 @@ import type { ShellUser } from "@/components/app-shell";
 interface UserChipProps {
   user: ShellUser;
   collapsed: boolean;
-}
-
-function initialsFor(name: string): string {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join("");
 }
 
 // Role label matches the convention in usuarios/page.tsx

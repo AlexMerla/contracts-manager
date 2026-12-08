@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { Table, TableCell, TableFrame, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 describe("Table density and header treatment (spec Requirement 4)", () => {
-  it("TableHeader has bg-muted; TableHead has uppercase, tracking, h-10", () => {
+  it("TableHeader has no fill; TableHead has uppercase, tracking, h-10", () => {
     const html = renderToStaticMarkup(
       <Table>
         <TableHeader>
@@ -15,13 +15,14 @@ describe("Table density and header treatment (spec Requirement 4)", () => {
       </Table>
     );
 
-    expect(html).toContain("bg-muted");
+    const thead = html.match(/<thead[^>]*>/)![0];
+    expect(thead).not.toContain("bg-muted");
     expect(html).toContain("uppercase");
-    expect(html).toContain("tracking-wide");
+    expect(html).toContain("tracking-[0.06em]");
     expect(html).toContain("h-10");
   });
 
-  it("TableCell has px-4 py-2.5", () => {
+  it("TableCell has px-3 py-3", () => {
     const html = renderToStaticMarkup(
       <Table>
         <tbody>
@@ -32,8 +33,8 @@ describe("Table density and header treatment (spec Requirement 4)", () => {
       </Table>
     );
 
-    expect(html).toContain("px-4");
-    expect(html).toContain("py-2.5");
+    expect(html).toContain("px-3");
+    expect(html).toContain("py-3");
   });
 });
 
