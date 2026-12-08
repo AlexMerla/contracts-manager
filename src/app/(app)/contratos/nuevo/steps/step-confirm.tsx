@@ -414,11 +414,12 @@ export function StepConfirm({
       )}
 
       <WizardStepFooter>
-        <Button type="button" variant="ghost" disabled={isSubmitting} onClick={onBack}>
+        <Button type="button" variant="outline" size="lg" disabled={isSubmitting} onClick={onBack}>
           Atrás
         </Button>
         <Button
           type="button"
+          size="lg"
           disabled={isSubmitting || blocksSubmit}
           onClick={onConfirm}
         >

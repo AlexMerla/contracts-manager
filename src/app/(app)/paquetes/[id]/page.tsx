@@ -1,12 +1,10 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 
 import { auth } from "@/lib/auth";
 import { ForbiddenError, UnauthorizedError, requireRole } from "@/lib/authorization";
 import { prisma } from "@/lib/prisma";
-import { Icon } from "@/components/ui/icon";
-import { PageHeader } from "@/components/page-header";
+import { Page } from "@/components/page";
+import { PageHero } from "@/components/page-hero";
 import { Tabs, TabsList, TabsTab, TabsPanel } from "@/components/ui/tabs";
 
 import { PackageBasicForm } from "./package-basic-form";
@@ -60,22 +58,14 @@ export default async function PaqueteDetailPage({
   );
 
   return (
-    <>
-      <PageHeader
+    <Page>
+      <PageHero
         title={`Editar paquete: ${pkg.name}`}
-        breadcrumb={
-          <Link
-            href="/paquetes"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <Icon icon={ArrowLeft} className="size-3.5" />
-            Volver a paquetes
-          </Link>
-        }
+        back={{ href: "/paquetes", label: "Paquetes" }}
       />
-      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-7 py-6">
+      <div className="flex flex-col gap-6">
         <Tabs defaultValue="datos">
-          <TabsList>
+          <TabsList variant="pill">
             <TabsTab value="datos">Datos básicos</TabsTab>
             <TabsTab value="servicios" count={selectedServiceIds.length}>
               Servicios incluidos
@@ -127,6 +117,6 @@ export default async function PaqueteDetailPage({
           </TabsPanel>
         </Tabs>
       </div>
-    </>
+    </Page>
   );
 }

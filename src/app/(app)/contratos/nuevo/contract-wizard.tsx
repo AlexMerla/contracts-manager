@@ -4,8 +4,9 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { calculateDefaultDeposit, type DepositThresholds } from "@/lib/deposit";
+import { Page } from "@/components/page";
+import { PageHero } from "@/components/page-hero";
 import { Stepper } from "@/components/ui/stepper";
-import { Card, CardContent } from "@/components/ui/card";
 
 import { createContract } from "../actions";
 import { updateContract } from "../[id]/actions";
@@ -230,21 +231,34 @@ export function ContractWizard({
   const visibleSteps: StepNumber[] = needsServiceStep ? [1, 2, 3, 4, 5] : [1, 2, 4, 5];
   const selectedPriceList = priceLists.find((priceList) => priceList.id === priceListId) ?? null;
 
+  const stepPosition = visibleSteps.indexOf(step) + 1;
+
   return (
-    <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-7 py-6">
+    <Page>
+      <PageHero
+        back={
+          edit
+            ? { href: `/contratos/${edit.contractId}`, label: edit.folio }
+            : { href: "/contratos", label: "Contratos" }
+        }
+        eyebrow={`${edit ? "Editar contrato" : "Nuevo contrato"} · Paso ${stepPosition} de ${visibleSteps.length}`}
+        title={STEP_LABELS[step]}
+        description={
+          edit
+            ? "Los paquetes que ya tiene el contrato conservan su precio pactado; los nuevos toman el precio de la lista del contrato."
+            : "Arme el pedido, resuelva las opciones de servicio y confirme los montos."
+        }
+      />
+
       {/* The stepper numbers what is SHOWN (1..N), not the internal
           `StepNumber`: when step 3 is skipped, "Datos del contrato" must read
           as stage 3 of 4, never as a gap between 2 and 4. */}
-      <Card>
-        <CardContent>
-          <Stepper
-            steps={visibleSteps.map((n) => ({ id: n, label: STEP_LABELS[n] }))}
-            currentId={step}
-          />
-        </CardContent>
-      </Card>
+      <Stepper
+        steps={visibleSteps.map((n) => ({ id: n, label: STEP_LABELS[n] }))}
+        currentId={step}
+      />
 
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
           {step === 1 && (
             <StepPriceList
@@ -329,6 +343,6 @@ export function ContractWizard({
           contractData={contractData}
         />
       </div>
-    </div>
+    </Page>
   );
 }

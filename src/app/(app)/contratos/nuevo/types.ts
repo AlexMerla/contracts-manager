@@ -98,6 +98,8 @@ export interface AmountsValues {
  * `/contratos/[id]/editar` from the contract's OWN rows. */
 export interface WizardEditMode {
   contractId: string;
+  /** Stored 5-digit folio, shown in the hero. */
+  folio: string;
   orderLines: OrderLine[];
   /** serviceId → option, already filtered to options that are still live. */
   serviceSelections: Record<string, string>;

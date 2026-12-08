@@ -79,10 +79,10 @@ export function StepServices({
       </Card>
 
       <WizardStepFooter>
-        <Button type="button" variant="ghost" onClick={onBack}>
+        <Button type="button" variant="outline" size="lg" onClick={onBack}>
           Atrás
         </Button>
-        <Button type="button" disabled={!allSelected} onClick={onNext}>
+        <Button type="button" size="lg" disabled={!allSelected} onClick={onNext}>
           Continuar
         </Button>
       </WizardStepFooter>

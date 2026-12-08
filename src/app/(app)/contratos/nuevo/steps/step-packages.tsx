@@ -155,10 +155,10 @@ export function StepPackages({
       </Card>
 
       <WizardStepFooter>
-        <Button type="button" variant="ghost" onClick={onBack}>
+        <Button type="button" variant="outline" size="lg" onClick={onBack}>
           Atrás
         </Button>
-        <Button type="button" disabled={orderLines.length === 0} onClick={onNext}>
+        <Button type="button" size="lg" disabled={orderLines.length === 0} onClick={onNext}>
           Continuar
         </Button>
       </WizardStepFooter>

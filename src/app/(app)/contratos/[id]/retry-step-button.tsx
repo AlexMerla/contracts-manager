@@ -12,8 +12,8 @@ export type { DeliveryStep };
  * top of the page and into the matching row of "Documento y respaldos", so a
  * failed Drive upload is now fixed from the Drive row itself.
  *
- * The run/error/success semantics live in `useDeliveryRetry`, shared with the
- * consolidated "Reenviar" menu in the page header.
+ * The run and feedback (toast) semantics live in `useDeliveryRetry`, shared
+ * with the consolidated "Reenviar" menu in the page header.
  */
 interface RetryStepButtonProps {
   contractId: string;
@@ -24,20 +24,12 @@ interface RetryStepButtonProps {
 }
 
 export function RetryStepButton({ contractId, step, label }: RetryStepButtonProps) {
-  const { isRetrying, error, justSucceeded, run } = useDeliveryRetry(contractId, step);
-  const { label: defaultLabel, pendingLabel, successLabel } = DELIVERY_STEPS[step];
+  const { isRetrying, run } = useDeliveryRetry(contractId, step);
+  const { label: defaultLabel, pendingLabel } = DELIVERY_STEPS[step];
 
   return (
-    <div className="flex flex-col items-end gap-1">
-      <Button type="button" size="sm" disabled={isRetrying} onClick={run}>
-        {isRetrying ? pendingLabel : (label ?? defaultLabel)}
-      </Button>
-      {error && (
-        <p role="alert" className="text-xs font-normal text-destructive">
-          {error}
-        </p>
-      )}
-      {justSucceeded && !error && <p className="text-xs font-normal text-success">{successLabel}</p>}
-    </div>
+    <Button type="button" size="sm" disabled={isRetrying} onClick={run}>
+      {isRetrying ? pendingLabel : (label ?? defaultLabel)}
+    </Button>
   );
 }

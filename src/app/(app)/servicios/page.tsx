@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { ForbiddenError, UnauthorizedError, requireRole } from "@/lib/authorization";
 import { prisma } from "@/lib/prisma";
-import { PageHeader } from "@/components/page-header";
+import { Page } from "@/components/page";
+import { PageHero } from "@/components/page-hero";
 
 import { CreateServiceDialog } from "./create-service-dialog";
 import { ServicesListView } from "./services-list-view";
@@ -38,13 +39,13 @@ export default async function ServiciosPage() {
   }));
 
   return (
-    <>
-      <PageHeader
+    <Page>
+      <PageHero
         title="Servicios"
-        subtitle="Solo el Super Usuario puede editar esta sección."
+        description="Solo el Super Usuario puede editar esta sección."
         actions={<CreateServiceDialog categories={categoryOptions} />}
       />
-      <div className="mx-auto w-full max-w-[1280px] px-7 py-6">
+      <div className="flex flex-col gap-6">
         <ServicesListView
           services={services.map((service) => {
             const options = Array.isArray(service.options)
@@ -63,6 +64,6 @@ export default async function ServiciosPage() {
           categories={categoryOptions}
         />
       </div>
-    </>
+    </Page>
   );
 }

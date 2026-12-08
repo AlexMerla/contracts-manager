@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { notify } from "@/lib/notify";
 
 import { regenerateContractImage } from "../actions";
 
@@ -19,28 +20,21 @@ interface RetryImageButtonProps {
 // action refreshes the server-rendered page and this button disappears.
 export function RetryImageButton({ contractId, label }: RetryImageButtonProps) {
   const [isRetrying, setIsRetrying] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   async function onRetry() {
     setIsRetrying(true);
-    setError(null);
     const result = await regenerateContractImage(contractId);
     setIsRetrying(false);
     if ("error" in result) {
-      setError(result.error);
+      notify.error(result.error);
+      return;
     }
+    notify.success("Imagen del contrato generada.");
   }
 
   return (
-    <div className="flex flex-col items-end gap-1">
-      <Button type="button" size="sm" disabled={isRetrying} onClick={onRetry}>
-        {isRetrying ? "Generando…" : (label ?? "Reintentar generación de imagen")}
-      </Button>
-      {error && (
-        <p role="alert" className="text-xs font-normal text-destructive">
-          {error}
-        </p>
-      )}
-    </div>
+    <Button type="button" size="sm" disabled={isRetrying} onClick={onRetry}>
+      {isRetrying ? "Generando…" : (label ?? "Reintentar generación de imagen")}
+    </Button>
   );
 }

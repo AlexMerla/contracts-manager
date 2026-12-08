@@ -137,7 +137,7 @@ export function PackagesGridView({
 
   return (
     <Tabs value={tab} onValueChange={(value) => setTab(String(value))}>
-      <TabsList>
+      <TabsList variant="pill">
         {STATUS_TABS.map((item) => (
           <TabsTab key={item.value} value={item.value} count={counts[item.value] ?? 0}>
             {item.label}

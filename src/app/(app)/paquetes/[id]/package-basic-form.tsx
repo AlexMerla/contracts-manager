@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/card";
 
 import { updatePackage } from "../actions";
+import { notify } from "@/lib/notify";
 
 const packageFormSchema = z.object({
   name: z.string().min(1, "Ingrese un nombre."),
@@ -54,7 +55,6 @@ interface PackageBasicFormProps {
 
 export function PackageBasicForm({ pkg, categories }: PackageBasicFormProps) {
   const [formError, setFormError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
 
   const categoryItems = Object.fromEntries(
     categories.map((category) => [category.id, category.name])
@@ -78,7 +78,6 @@ export function PackageBasicForm({ pkg, categories }: PackageBasicFormProps) {
 
   async function onSubmit(values: PackageFormValues) {
     setFormError(null);
-    setSaved(false);
 
     const trimmedMaxQuantity = values.maxQuantity.trim();
     if (trimmedMaxQuantity !== "" && !/^\d+$/.test(trimmedMaxQuantity)) {
@@ -99,7 +98,7 @@ export function PackageBasicForm({ pkg, categories }: PackageBasicFormProps) {
       setFormError(result.error);
       return;
     }
-    setSaved(true);
+    notify.success("Cambios guardados.");
   }
 
   return (
@@ -179,11 +178,6 @@ export function PackageBasicForm({ pkg, categories }: PackageBasicFormProps) {
             {formError && (
               <p role="alert" className="text-sm font-normal text-destructive">
                 {formError}
-              </p>
-            )}
-            {saved && !formError && (
-              <p className="text-sm font-normal text-success-fg">
-                Cambios guardados.
               </p>
             )}
           </FieldGroup>

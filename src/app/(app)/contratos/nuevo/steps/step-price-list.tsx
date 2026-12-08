@@ -111,7 +111,7 @@ export function StepPriceList({
             to the right inside the shared footer's `justify-between`, same
             position it had as a lone button under `justify-end`. */}
         <span />
-        <Button type="button" disabled={!priceListId} onClick={onNext}>
+        <Button type="button" size="lg" disabled={!priceListId} onClick={onNext}>
           Continuar
         </Button>
       </WizardStepFooter>

@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { ForbiddenError, UnauthorizedError, requireRole } from "@/lib/authorization";
 import { prisma } from "@/lib/prisma";
-import { PageHeader } from "@/components/page-header";
+import { Page } from "@/components/page";
+import { PageHero } from "@/components/page-hero";
 
 import { CreatePackageDialog } from "./create-package-dialog";
 import { PackagesGridView } from "./packages-grid-view";
@@ -59,10 +60,10 @@ export default async function PaquetesPage({ searchParams }: PaquetesPageProps) 
   ]);
 
   return (
-    <>
-      <PageHeader
+    <Page>
+      <PageHero
         title="Paquetes"
-        subtitle="Solo el Super Usuario puede editar esta sección. Los servicios incluidos y los precios por lista se administran desde la pantalla de edición de cada paquete."
+        description="Solo el Super Usuario puede editar esta sección. Los servicios incluidos y los precios por lista se administran desde la pantalla de edición de cada paquete."
         actions={
           <CreatePackageDialog
             categories={categories.map((category) => ({
@@ -72,7 +73,7 @@ export default async function PaquetesPage({ searchParams }: PaquetesPageProps) 
           />
         }
       />
-      <div className="mx-auto w-full max-w-[1280px] px-7 py-6">
+      <div className="flex flex-col gap-6">
         <PackagesGridView
           packages={packages.map((pkg, index) => ({
             id: pkg.id,
@@ -102,6 +103,6 @@ export default async function PaquetesPage({ searchParams }: PaquetesPageProps) 
           selectedPriceListName={selectedPriceList?.name ?? null}
         />
       </div>
-    </>
+    </Page>
   );
 }

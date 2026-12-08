@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { ForbiddenError, UnauthorizedError, requireRole } from "@/lib/authorization";
 import { prisma } from "@/lib/prisma";
-import { PageHeader } from "@/components/page-header";
+import { Page } from "@/components/page";
+import { PageHero } from "@/components/page-hero";
 
 import { CreateCategoryDialog } from "./create-category-dialog";
 import { CategoriesListView } from "./categories-list-view";
@@ -32,13 +33,13 @@ export default async function CategoriasPage() {
   });
 
   return (
-    <>
-      <PageHeader
+    <Page>
+      <PageHero
         title="Categorías"
-        subtitle="Solo el Super Usuario puede editar esta sección."
+        description="Solo el Super Usuario puede editar esta sección."
         actions={<CreateCategoryDialog />}
       />
-      <div className="mx-auto w-full max-w-[1280px] px-7 py-6">
+      <div className="flex flex-col gap-6">
         <CategoriesListView
           categories={categories.map((category) => ({
             id: category.id,
@@ -48,6 +49,6 @@ export default async function CategoriasPage() {
           }))}
         />
       </div>
-    </>
+    </Page>
   );
 }

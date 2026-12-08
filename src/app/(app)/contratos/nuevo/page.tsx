@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getDepositThresholds } from "@/lib/deposit-config";
-import { PageHeader } from "@/components/page-header";
 
 import { ContractWizard } from "./contract-wizard";
 import { loadWizardCatalog } from "./load-wizard-catalog";
@@ -29,10 +28,6 @@ export default async function NuevoContratoPage() {
 
   return (
     <>
-      <PageHeader
-        title="Nuevo contrato"
-        subtitle="Arme el pedido, resuelva las opciones de servicio y confirme los montos."
-      />
       <ContractWizard
         priceLists={priceLists.map((priceList) => ({
           id: priceList.id,

@@ -18,6 +18,7 @@ import {
 import { EmptyState } from "@/components/ui/empty-state";
 
 import { setPackageServices } from "../actions";
+import { notify } from "@/lib/notify";
 
 interface ServiceOption {
   id: string;
@@ -41,7 +42,6 @@ export function PackageServicesEditor({
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
 
   const groupedByCategory = services.reduce<Record<string, ServiceOption[]>>(
     (groups, service) => {
@@ -68,14 +68,13 @@ export function PackageServicesEditor({
   async function onSave() {
     setIsSubmitting(true);
     setFormError(null);
-    setSaved(false);
     const result = await setPackageServices(packageId, Array.from(selected));
     setIsSubmitting(false);
     if ("error" in result) {
       setFormError(result.error);
       return;
     }
-    setSaved(true);
+    notify.success("Cambios guardados.");
   }
 
   return (
@@ -133,11 +132,6 @@ export function PackageServicesEditor({
         {formError && (
           <p role="alert" className="mt-4 text-sm font-normal text-destructive">
             {formError}
-          </p>
-        )}
-        {saved && !formError && (
-          <p className="mt-4 text-sm font-normal text-success-fg">
-            Cambios guardados.
           </p>
         )}
       </CardContent>
