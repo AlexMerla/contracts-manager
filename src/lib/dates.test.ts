@@ -4,6 +4,8 @@ import {
   addDaysIso,
   formatDateShort,
   formatDateTimeShort,
+  formatEventTime,
+  formatEventTimeCompact,
   formatInstantShort,
   addMonthsToKey,
   monthKeyOf,
@@ -66,5 +68,20 @@ describe("short date formatting (dd/mm/aaaa)", () => {
     // 02:00Z on the 14th is still the evening of the 13th in Mexico City (UTC-6).
     const text = formatInstantShort(new Date("2026-12-14T02:00:00Z"));
     expect(text).toMatch(/^13\/12\/2026,? 20:00$/);
+  });
+});
+
+describe("event time formatters", () => {
+  const evening = new Date("1970-01-01T20:30:00Z");
+  const morning = new Date("1970-01-01T09:05:00Z");
+
+  it("formatEventTime uses the 12-hour form for reading surfaces", () => {
+    expect(formatEventTime(evening)).toBe("8:30 p.m.");
+    expect(formatEventTime(morning)).toBe("9:05 a.m.");
+  });
+
+  it("formatEventTimeCompact uses 24-hour HH:mm for chips", () => {
+    expect(formatEventTimeCompact(evening)).toBe("20:30");
+    expect(formatEventTimeCompact(morning)).toBe("09:05");
   });
 });

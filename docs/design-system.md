@@ -344,6 +344,7 @@ These apply to every piece of UI copy, equally binding as the visual tokens:
 - **Formal address ("usted"), never "tú"** — this refines spec §0's "product-facing text is in Spanish (Mexico)" with a specific register.
 - Sentence case on buttons and labels; **UPPERCASE + `caps` tracking only for micro-labels** (table headers, section eyebrows) — never for buttons, titles, or body text.
 - Dates: `dd/mm/aaaa`, always through `formatDateShort` / `formatDateTimeShort` in `src/lib/dates.ts` (es-MX, 2-digit day and month, UTC for date-only values). Never use `dateStyle: "short"` (2-digit year). Hero meta may prefix a long weekday ("Sábado 13/12/2026").
+- Event times: 12-hour (`8:30 p.m.`) via `formatEventTime` on reading surfaces (contract detail, calendar popover); 24-hour `HH:mm` via `formatEventTimeCompact` only where space is tight (calendar chips). Both live in `src/lib/dates.ts` and read `eventTime` in UTC.
 - Folios/IDs in the mono family (§1.4). **Correction (2026-09-19)**: contract folios have no prefix — they are a plain 5-digit zero-padded consecutive number starting at `03000` (e.g. `03142`), a code constant (`FOLIO_START` in `src/lib/contracts/folio.ts`) continuing the client's legacy paper numbering. Always display the folio verbatim as stored — never re-pad or strip digits. Display it in `font-mono tabular-nums`, never as "#03241" or "C-". Payment folios keep the `PG-####` prefix (as stored by `nextPaymentFolio`), also mono.
 - The label "Pre-contrato" is kept as in the code (not "Precontrato").
 - Event types come from `EVENT_TYPE_LABEL` only.
@@ -367,7 +368,7 @@ Derived from the five approved mockups (InicioLinea, ContratosLinea, NuevoContra
 | `Nuevo contrato` (wizard) | Sprint 4 | `contracts` | Hero eyebrow "Nuevo contrato · Paso n de N", Stepper pills, Card sections, event type as ChoicePills, ShowcaseCard "Resumen del pedido" with a lime Anticipo chip, outline "Atrás" and `lg` "Continuar" |
 | `RegistrarPagoDialog` | Same | `payments` | Alert states the spec §8 rule: first payment moves status to `confirmed`. Errors inline in the dialog; success via `notify.success` |
 | `Pagos` (list) | Sprint 8 | `payments` | 3 KPIs, global payments table |
-| `Calendario` | Sprint 6 | `contracts` | Flat month grid, events colored by `event_type` via `chart-N` |
+| `Calendario` | Sprint 6 | `contracts` | Flat month grid, events colored by `event_type` via `chart-N`. Each chip is a `<button>` that opens an event popover (`Popover`, `rounded-2xl`, `shadow-popover`, max 320px): mono folio · type eyebrow, client name, contract StatusPill, date · time, place, Total / Saldo pendiente `Money`, Pagado `Progress` and a full-width "Ver contrato" button |
 | `Reportes` | Sprint 8 | `contracts`, `payments`, `users` | Width capped at `report-max`; KpiCards with `iconTone` |
 | `Configuracion` | Sprint 6 / 2 | `google_connection`, `users` | Connection card shows `last_error` (spec §6.13); `ink` badge for `super` |
 | Public pages | — | — | `/precontrato`, viewer, receipt: light-only; hero type and `formatDateShort`; no ShowcaseCard on viewer and receipt; the contract/receipt image frame is `rounded-2xl border border-border`, neutral, no shadow |

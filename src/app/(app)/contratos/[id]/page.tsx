@@ -12,7 +12,7 @@ import {
   contractEditBlock,
   type ContractEditBlock,
 } from "@/lib/contracts/contract-edit";
-import { formatDateShort, toIsoDate } from "@/lib/dates";
+import { formatDateShort, formatEventTime, toIsoDate } from "@/lib/dates";
 import { EVENT_TYPE_LABEL } from "@/lib/event-type";
 import { driveFileViewUrl } from "@/lib/google/drive";
 import { PAYMENT_METHOD_LABEL } from "@/lib/payments/labels";
@@ -53,15 +53,6 @@ import { RegisterPaymentDialog } from "./register-payment-dialog";
 import { ResendMenu } from "./resend-menu";
 import { RetryImageButton } from "./retry-image-button";
 import { RetryStepButton } from "./retry-step-button";
-
-// `eventTime` is a `@db.Time`; UTC avoids the local-timezone shift that would
-// otherwise print the wrong hour (same hazard as `eventDate`, which goes
-// through `formatDateShort`'s UTC reading).
-const timeFormatter = new Intl.DateTimeFormat("es-MX", {
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "UTC",
-});
 
 const weekdayFormatter = new Intl.DateTimeFormat("es-MX", { weekday: "long", timeZone: "UTC" });
 
@@ -119,7 +110,7 @@ export default async function ContratoDetailPage({
 
   const total = Number(contract.total);
   const eventDateLabel = formatDateShort(toIsoDate(contract.eventDate));
-  const eventTimeLabel = contract.eventTime ? timeFormatter.format(contract.eventTime) : null;
+  const eventTimeLabel = contract.eventTime ? formatEventTime(contract.eventTime) : null;
 
   // Drives three things on this page: the Cancelación card's mode, and the
   // removal of BOTH "Registrar pago" triggers — `registerPayment` now rejects

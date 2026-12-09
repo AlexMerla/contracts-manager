@@ -38,6 +38,7 @@ import { DeliveryStatus, hasPendingDelivery } from "@/components/delivery-status
 // status-pill so the filter and the pill can never drift apart.
 import { PAYMENT_STATUS_LABEL, StatusPill } from "@/components/status-pill";
 import { EVENT_TYPE_LABEL } from "@/lib/event-type";
+import { paidPercent } from "@/lib/contracts/paid-percent";
 
 export interface ContractRow {
   id: string;
@@ -94,11 +95,7 @@ const STATUS_TABS: { value: string; label: string }[] = [
   { value: "cancelled", label: "Cancelados" },
 ];
 
-/** Share of the snapshot total already paid, 0-100. */
-export function paidPercent(total: number, balance: number): number {
-  if (total <= 0) return 0;
-  return Math.round(Math.min(100, Math.max(0, ((total - balance) / total) * 100)));
-}
+export { paidPercent };
 
 interface ContractsListViewProps {
   contracts: ContractRow[];

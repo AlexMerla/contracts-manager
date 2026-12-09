@@ -1,5 +1,6 @@
 import { WEEKDAY_HEADERS, type CalendarMonth } from "./month";
-import { EventChip, type CalendarEvent } from "./event-chip";
+import type { CalendarEvent } from "./calendar-event";
+import { EventChip } from "./event-chip";
 
 interface DayListProps {
   month: CalendarMonth;
