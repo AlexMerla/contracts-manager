@@ -15,16 +15,15 @@ const ROW: CalendarContractRow = {
   balance: "2500.00",
 };
 
-const formatTime = (time: Date): string => time.toISOString().slice(11, 16);
-
 describe("toCalendarEvent", () => {
   it("maps a row, converting decimals and dates", () => {
-    expect(toCalendarEvent(ROW, formatTime)).toEqual({
+    expect(toCalendarEvent(ROW)).toEqual({
       id: "c1",
       day: 13,
       clientName: "Luis",
       eventType: "graduation",
       timeLabel: "20:30",
+      timeLabelLong: "8:30 p.m.",
       isCancelled: false,
       folio: "03001",
       contractStatus: "confirmed",
@@ -37,18 +36,16 @@ describe("toCalendarEvent", () => {
   });
 
   it("flags cancelled contracts and keeps their data", () => {
-    const event = toCalendarEvent({ ...ROW, contractStatus: "cancelled" }, formatTime);
+    const event = toCalendarEvent({ ...ROW, contractStatus: "cancelled" });
     expect(event.isCancelled).toBe(true);
     expect(event.contractStatus).toBe("cancelled");
     expect(event.balance).toBe(2500);
   });
 
   it("handles no time, blank place, and a fully paid balance", () => {
-    const event = toCalendarEvent(
-      { ...ROW, eventTime: null, placeName: "   ", balance: 0 },
-      formatTime
-    );
+    const event = toCalendarEvent({ ...ROW, eventTime: null, placeName: "   ", balance: 0 });
     expect(event.timeLabel).toBeNull();
+    expect(event.timeLabelLong).toBeNull();
     expect(event.placeName).toBeNull();
     expect(event.paidPercent).toBe(100);
   });

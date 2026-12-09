@@ -11,7 +11,7 @@ import { EventDot } from "./event-dot";
 /** Summary shown inside the event popover. Pure presentation: every value
  *  arrives already converted/formatted from the server. */
 export function EventPopoverContent({ event }: { event: CalendarEvent }) {
-  const dateAndTime = event.timeLabel ? `${event.dateLabel} · ${event.timeLabel}` : event.dateLabel;
+  const dateAndTime = event.timeLabelLong ? `${event.dateLabel} · ${event.timeLabelLong}` : event.dateLabel;
 
   return (
     <div className="flex flex-col gap-3">

@@ -1,6 +1,6 @@
 import type { ContractStatus, EventType } from "@/generated/prisma/client";
 import { paidPercent } from "@/lib/contracts/paid-percent";
-import { formatDateShort, toIsoDate } from "@/lib/dates";
+import { formatDateShort, formatEventTime, formatEventTimeCompact, toIsoDate } from "@/lib/dates";
 
 /** One contract, flattened for rendering. Decimal/Date values are already
  *  converted or formatted on the server — nothing here crosses the RSC
@@ -10,8 +10,10 @@ export interface CalendarEvent {
   readonly day: number;
   readonly clientName: string;
   readonly eventType: EventType;
-  /** `HH:mm`, or `null` when `contracts.eventTime` is null. */
+  /** 24-hour `HH:mm` for the chip, or `null` when `contracts.eventTime` is null. */
   readonly timeLabel: string | null;
+  /** 12-hour form (`8:30 p.m.`) for the popover, or `null` with no time. */
+  readonly timeLabelLong: string | null;
   /**
    * PRESENTATION ONLY (resolved Q6 of the contract-cancellation change). The
    * event STAYS on the grid and still counts in the month's event total and
@@ -48,10 +50,7 @@ export interface CalendarContractRow {
 }
 
 /** Pure row -> `CalendarEvent` mapping (Decimal -> number, Date -> label). */
-export function toCalendarEvent(
-  row: CalendarContractRow,
-  formatTime: (time: Date) => string
-): CalendarEvent {
+export function toCalendarEvent(row: CalendarContractRow): CalendarEvent {
   const total = Number(row.total);
   const balance = Number(row.balance);
   return {
@@ -59,7 +58,8 @@ export function toCalendarEvent(
     day: row.eventDate.getUTCDate(),
     clientName: row.clientName,
     eventType: row.eventType,
-    timeLabel: row.eventTime ? formatTime(row.eventTime) : null,
+    timeLabel: row.eventTime ? formatEventTimeCompact(row.eventTime) : null,
+    timeLabelLong: row.eventTime ? formatEventTime(row.eventTime) : null,
     isCancelled: row.contractStatus === "cancelled",
     folio: row.folio,
     contractStatus: row.contractStatus,

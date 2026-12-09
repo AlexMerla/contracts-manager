@@ -10,6 +10,7 @@ const BASE: CalendarEvent = {
   clientName: "Ana López",
   eventType: "wedding",
   timeLabel: "18:30",
+  timeLabelLong: "6:30 p.m.",
   isCancelled: false,
   folio: "03142",
   contractStatus: "confirmed",
@@ -28,7 +29,7 @@ describe("EventPopoverContent", () => {
     expect(html).toContain("Boda");
     expect(html).toContain("Ana López");
     expect(html).toContain("Confirmado");
-    expect(html).toContain("13/12/2026 · 18:30");
+    expect(html).toContain("13/12/2026 · 6:30 p.m.");
     expect(html).toContain("Salón Jardín");
     expect(html).toContain("Saldo pendiente");
     expect(html).toContain("2,500.00");
@@ -40,7 +41,7 @@ describe("EventPopoverContent", () => {
 
   it("omits the place and time when absent", () => {
     const html = renderToStaticMarkup(
-      <EventPopoverContent event={{ ...BASE, placeName: null, timeLabel: null }} />
+      <EventPopoverContent event={{ ...BASE, placeName: null, timeLabel: null, timeLabelLong: null }} />
     );
     expect(html).not.toContain("Lugar");
     expect(html).not.toContain("18:30");

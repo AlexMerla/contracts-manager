@@ -25,19 +25,6 @@ import {
   todayInAppTimeZone,
 } from "./month";
 
-// `eventTime` is `@db.Time(6)`, which Prisma materialises on 1970-01-01 UTC —
-// `timeZone: "UTC"` for the same reason `contratos/page.tsx` needs it on
-// `eventDate`. `h23` (not the es-MX default 12-hour "08:30 p. m.") keeps the
-// label to five characters so it fits on the chip's type line next to a label
-// as long as "Graduación"; the contract detail page, which has room, keeps
-// the 12-hour form.
-const timeFormatter = new Intl.DateTimeFormat("es-MX", {
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-  timeZone: "UTC",
-});
-
 interface CalendarioPageProps {
   searchParams: Promise<{ mes?: string }>;
 }
@@ -66,7 +53,7 @@ export default async function CalendarioPage({ searchParams }: CalendarioPagePro
   const typeCounts = new Map<EventType, number>();
 
   for (const contract of contracts) {
-    const event = toCalendarEvent(contract, (time) => timeFormatter.format(time));
+    const event = toCalendarEvent(contract);
     const existing = eventsByDay.get(event.day);
     if (existing) {
       existing.push(event);

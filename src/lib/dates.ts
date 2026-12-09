@@ -130,3 +130,29 @@ const instantFormatter = new Intl.DateTimeFormat("es-MX", {
 export function formatInstantShort(date: Date): string {
   return instantFormatter.format(date);
 }
+
+// `contracts.eventTime` is `@db.Time`, which Prisma materialises on
+// 1970-01-01 UTC, so both formatters read it in UTC to avoid a timezone shift.
+const eventTimeFormatter = new Intl.DateTimeFormat("es-MX", {
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+  timeZone: "UTC",
+});
+
+const eventTimeCompactFormatter = new Intl.DateTimeFormat("es-MX", {
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+  timeZone: "UTC",
+});
+
+/** Event time for reading surfaces (detail, popovers): 12-hour, e.g. `8:30 p.m.`. */
+export function formatEventTime(time: Date): string {
+  return eventTimeFormatter.format(time);
+}
+
+/** Event time for tight surfaces (calendar chips): 24-hour `HH:mm`. */
+export function formatEventTimeCompact(time: Date): string {
+  return eventTimeCompactFormatter.format(time);
+}
